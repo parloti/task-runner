@@ -1,3 +1,5 @@
+import { CommandFailedError, nestedErrors } from "../domain";
+
 /** Error raised when an operating-system signal stops the CLI run. */
 export class CliSignalError extends Error {
   /**
@@ -25,4 +27,22 @@ export class CliSignalError extends Error {
 export function cliExitCode(success: boolean, reason: unknown): number {
   if (success) return 0;
   return reason instanceof CliSignalError ? reason.exitCode : 1;
+}
+
+/**
+ * Print run errors with readable command failures and flattened aggregates.
+ * @param error Top-level error collected from a task run.
+ * @example `printError(aggregate)` prints each original failure once.
+ */
+export function printError(error: unknown): void {
+  for (const nested of nestedErrors(error)) {
+    if (nested instanceof AggregateError && nested.errors.length > 0) continue;
+    if (nested instanceof CommandFailedError) {
+      console.error(nested.message);
+    } else if (nested instanceof Error) {
+      console.error(nested.stack ?? nested.message);
+    } else {
+      console.error(nested);
+    }
+  }
 }

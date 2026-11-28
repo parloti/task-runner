@@ -1,8 +1,12 @@
 import { stripVTControlCharacters, styleText } from "node:util";
 
-import type { CompiledTask } from "../domain";
-
-import { qualifiedTaskName, taskName } from "../domain";
+import {
+  CommandFailedError,
+  type CompiledTask,
+  nestedErrors,
+  qualifiedTaskName,
+  taskName,
+} from "../domain";
 import {
   groupRealDuration,
   type ProgressRowState,
@@ -67,6 +71,25 @@ const formatDuration = (durationMs: number): string =>
 const safeText = (value: string): string =>
   stripVTControlCharacters(value).replaceAll(/[\p{Cc}\p{Cf}]/gu, " ");
 
+const commandLogPath = (
+  error: unknown,
+  task: CompiledTask,
+  packagePaths: readonly string[],
+): string | undefined => {
+  if (error === undefined) return undefined;
+  const label = safeText(qualifiedTaskName(task, packagePaths));
+  for (const nested of nestedErrors(error)) {
+    if (!(nested instanceof CommandFailedError) || nested.logPath === undefined)
+      continue;
+    const matches =
+      nested.taskId === undefined
+        ? nested.label === label
+        : nested.taskId === task.id;
+    if (matches) return nested.logPath;
+  }
+  return undefined;
+};
+
 /**
  * Render a row and its duration details for one progress frame.
  * @param row Display row to render.
@@ -119,6 +142,8 @@ export function renderProgressRow(
       : "";
   if (timestamp !== undefined) details.push(`last success: ${timestamp}`);
   if (cacheNote !== "") details.push(cacheNote);
+  const logPath = commandLogPath(event?.error, row.task, state.packagePaths);
+  if (logPath !== undefined) details.push(`log: ${safeText(logPath)}`);
   return `${"  ".repeat(row.depth)}${marker} ${taskLabel(row.task, row.scope, state.packagePaths)}${details.length === 0 ? "" : ` (${details.join(", ")})`}`;
 }
 

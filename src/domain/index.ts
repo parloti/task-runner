@@ -6,6 +6,7 @@ export type {
 } from "./diagnostics";
 export {
   CommandFailedError,
+  nestedErrors,
   normalizeExecutionError,
   TaskCancelledError,
 } from "./execution-errors";

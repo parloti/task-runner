@@ -158,9 +158,11 @@
 - Successful and cancelled command logs are removed after streams close and
   owned-process cleanup finishes. Failures retain both output streams.
   Expected command failures print readable names and relative log paths, without
-  runner stacks. Cancellation adds no error diagnostic or command log; task
-  statuses remain in the progress tree and event stream. Unexpected IO, spawn,
-  and cleanup errors remain visible, including during cancellation.
+  runner stacks. A failed row shows its log path as soon as the failure is
+  reported, including while independent tasks keep running. Cancellation adds
+  no error diagnostic or command log; task statuses remain in the progress
+  tree and event stream. Unexpected IO, spawn, and cleanup errors remain
+  visible, including during cancellation.
   CI keeps its existing streamed output behavior without command-output files.
 - Each invocation clears `logs/task-runner` before execution when no other
   invocation is active. Active invocations register before releasing the

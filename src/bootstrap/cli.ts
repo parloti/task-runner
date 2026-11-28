@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 
-import { CommandFailedError } from "../domain";
 import { findConfiguration, parseConfiguration } from "../infrastructure";
 import {
   formatInvocation,
   parseArguments,
   TerminalProgress,
 } from "../presentation";
-import { cliExitCode, CliSignalError } from "./cli-errors";
+import { cliExitCode, CliSignalError, printError } from "./cli-errors";
 import { runTasks } from "./run";
 
 const controller = new AbortController();
@@ -77,10 +76,7 @@ try {
       progress?.stop();
     }
     process.exitCode = cliExitCode(result.success, controller.signal.reason);
-    for (const error of result.errors)
-      console.error(
-        error instanceof CommandFailedError ? error.message : error,
-      );
+    for (const error of result.errors) printError(error);
     if (progress !== undefined)
       console.error(`${progress.summary()} | Finished at: ${finishedAt}\n`);
   }

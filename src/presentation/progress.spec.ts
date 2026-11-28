@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CompiledTask, TaskId } from "../domain";
 
+import { CommandFailedError } from "../domain";
 import { TerminalProgress } from "./progress";
+import { ProgressModel } from "./progress-model";
 
 const id = make<TaskId>()("check");
 const graph = new Map<TaskId, CompiledTask>([
@@ -14,6 +16,21 @@ const graph = new Map<TaskId, CompiledTask>([
     { dependsOn: [], id, package: ".", run: { kind: "npm", script: "check" } },
   ],
 ]);
+
+const other = make<TaskId>()("other");
+const LOG = "logs/task-runner/check.log";
+const commandError = (
+  label = "check",
+  logPath?: string,
+  taskId?: TaskId,
+): CommandFailedError =>
+  new CommandFailedError(label, 1, logPath, undefined, taskId);
+
+const renderFailure = (error: Error): string => {
+  const model = new ProgressModel(graph, id);
+  model.update({ error, package: ".", status: "failed", taskId: id });
+  return model.frame(0);
+};
 
 afterEach(() => {
   vi.useRealTimers();
@@ -125,6 +142,50 @@ describe("terminal progress", () => {
       expect(write).toHaveBeenCalledTimes(calls);
     },
   );
+
+  it.each([
+    { error: commandError("check", LOG, id), label: "direct command failure" },
+    {
+      error: new AggregateError(
+        [commandError("check", LOG, id)],
+        "Task and cleanup failed: check",
+      ),
+      label: "cleanup failure wrapping the command error",
+    },
+    {
+      error: new Error("execution wrapper", {
+        cause: commandError("check", LOG),
+      }),
+      label: "command error wrapped as a cause",
+    },
+    { error: commandError("renamed", LOG, id), label: "matched by task id" },
+  ])("prints the retained log path for $label", ({ error }) => {
+    // Act & Assert
+    expect(renderFailure(error)).toContain(`log: ${LOG}`);
+  });
+
+  it.each([
+    { error: commandError("check"), label: "no retained log" },
+    {
+      error: new AggregateError(
+        [commandError("other", "logs/task-runner/other.log")],
+        "Task and cleanup failed: check",
+      ),
+      label: "command failure for a different task",
+    },
+    { error: commandError("check", LOG, other), label: "different task id" },
+    { error: new Error("spawn check ENOENT"), label: "unexpected error" },
+    {
+      error: new AggregateError(
+        [new Error("owned process cleanup failed")],
+        "Task and cleanup failed: check",
+      ),
+      label: "cleanup failure without a command error",
+    },
+  ])("omits the log detail for $label", ({ error }) => {
+    // Act & Assert
+    expect(renderFailure(error)).not.toContain("log:");
+  });
 
   it("does not activate scrolling for plain output", () => {
     // Arrange

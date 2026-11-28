@@ -3,6 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createCliFixture } from "./__tests__";
+
 const originalArgs = process.argv;
 const originalExitCode = process.exitCode;
 const unexpectedExecutorError = new Error("owned process cleanup failed");
@@ -18,20 +20,7 @@ afterEach(() => {
 describe("executable CLI", () => {
   it("preserves unexpected executor errors instead of presenting them as ordinary command failures", async () => {
     // Arrange
-    const directory = mkdtempSync(
-      path.join(os.tmpdir(), "runner-cli-unexpected-"),
-    );
-    writeFileSync(path.join(directory, "package.json"), "{}");
-    const config = path.join(directory, "task-runner.json");
-    writeFileSync(
-      config,
-      JSON.stringify({
-        packages: {
-          ".": { check: { run: { command: "unused", kind: "shell" } } },
-        },
-        version: 2,
-      }),
-    );
+    const { config, directory } = createCliFixture("runner-cli-unexpected-");
     vi.stubEnv("CI", "");
     vi.resetModules();
     vi.doMock(import("../infrastructure"), async (importOriginal) => ({
@@ -54,10 +43,58 @@ describe("executable CLI", () => {
       await import("./cli.js");
       // Assert
       expect(process.exitCode).toBe(1);
-      expect(error.mock.calls[0]).toEqual([unexpectedExecutorError]);
+      expect(error.mock.calls[0]).toEqual([unexpectedExecutorError.stack]);
       expect(error.mock.calls[1]?.[0]).toMatch(
         /^Tasks: 1 \| failed: 1 \| Finished at: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\n$/,
       );
+    } finally {
+      vi.doUnmock(import("../infrastructure"));
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
+  it("prints readable command failures and preserves cleanup errors from aggregates", async () => {
+    // Arrange
+    const { config, directory } = createCliFixture("runner-cli-aggregate-");
+    vi.stubEnv("CI", "");
+    vi.resetModules();
+    const { CommandFailedError } = await import("../domain");
+    const commandError = new CommandFailedError(
+      "check",
+      1,
+      "logs/task-runner/check.log",
+    );
+    const aggregateError = new AggregateError(
+      [commandError, unexpectedExecutorError],
+      "Task and cleanup failed: check",
+    );
+    const rejectAggregate = (): Promise<never> =>
+      Promise.reject(aggregateError);
+    vi.doMock(import("../infrastructure"), async (importOriginal) => ({
+      ...(await importOriginal()),
+      createProcessExecutor: () => rejectAggregate,
+    }));
+    process.argv = [
+      "node",
+      "task-runner",
+      "check",
+      "--config",
+      config,
+      "--package",
+      ".",
+    ];
+    const error = vi.spyOn(console, "error").mockImplementation(vi.fn());
+    vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    try {
+      // Act
+      await import("./cli.js");
+      // Assert
+      expect(process.exitCode).toBe(1);
+      expect(error.mock.calls[0]).toEqual([commandError.message]);
+      expect(error.mock.calls[1]).toEqual([unexpectedExecutorError.stack]);
+      expect(error.mock.calls[2]?.[0]).toMatch(
+        /^Tasks: 1 \| failed: 1 \| Finished at: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\n$/,
+      );
+      expect(error).toHaveBeenCalledTimes(3);
     } finally {
       vi.doUnmock(import("../infrastructure"));
       rmSync(directory, { force: true, recursive: true });

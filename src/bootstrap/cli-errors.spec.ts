@@ -3,6 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createCliFixture } from "./__tests__";
+import { printError } from "./cli-errors";
+
 const originalArgs = process.argv;
 const originalExitCode = process.exitCode;
 afterEach(() => {
@@ -219,4 +222,68 @@ describe("executable CLI", () => {
       }
     },
   );
+
+  it("prints a command failure wrapped as an error cause", async () => {
+    // Arrange
+    const { config, directory } = createCliFixture("runner-cli-cause-");
+    vi.stubEnv("CI", "");
+    vi.resetModules();
+    const { CommandFailedError } = await import("../domain");
+    const commandError = new CommandFailedError(
+      "check",
+      1,
+      "logs/task-runner/check.log",
+    );
+    const wrapperError = new Error("execution wrapper", {
+      cause: commandError,
+    });
+    const rejectWrapper = (): Promise<never> => Promise.reject(wrapperError);
+    vi.doMock(import("../infrastructure"), async (importOriginal) => ({
+      ...(await importOriginal()),
+      createProcessExecutor: () => rejectWrapper,
+    }));
+    process.argv = [
+      "node",
+      "task-runner",
+      "check",
+      "--config",
+      config,
+      "--package",
+      ".",
+    ];
+    const error = vi.spyOn(console, "error").mockImplementation(vi.fn());
+    vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    try {
+      // Act
+      await import("./cli.js");
+      // Assert
+      expect(process.exitCode).toBe(1);
+      expect(error.mock.calls[0]).toEqual([wrapperError.stack]);
+      expect(String(error.mock.calls[0]?.[0])).not.toContain(
+        commandError.message,
+      );
+      expect(error.mock.calls[1]).toEqual([commandError.message]);
+      expect(error.mock.calls[2]?.[0]).toMatch(/^Tasks: 1 \| failed: 1/);
+      expect(error).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.doUnmock(import("../infrastructure"));
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
+});
+
+describe("printError", () => {
+  it("prints an empty aggregate instead of dropping it silently", () => {
+    // Arrange
+    const aggregate = new AggregateError([], "nothing inside");
+    const error = vi.spyOn(console, "error").mockImplementation(vi.fn());
+    try {
+      // Act
+      printError(aggregate);
+      // Assert
+      expect(error).toHaveBeenCalledExactlyOnceWith(aggregate.stack);
+    } finally {
+      error.mockRestore();
+    }
+  });
 });
