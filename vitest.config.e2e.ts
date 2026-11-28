@@ -9,7 +9,7 @@ const config = defineConfig({
       exclude: ["**/*.spec.ts"],
       include: ["src/**/*.ts"],
       reportsDirectory: "coverage/e2e",
-      thresholds: { branches: 25, functions: 25, lines: 25, statements: 25 },
+      thresholds: { branches: 30, functions: 30, lines: 30, statements: 30 },
     },
     fsModuleCachePath: "node_modules/.vitest-cache/e2e",
     include: ["tests/e2e/**/*.e2e.ts"],

@@ -1,7 +1,6 @@
 {
   "packages": {
     ".": {
-      "check:rules": { "run": { "kind": "npm", "script": "check:rules" } },
       "clean": { "run": { "kind": "npm", "script": "clean" } },
       "compile": {
         "dependsOn": ["clean"],
@@ -17,8 +16,8 @@
             "**/.git/**",
             ".git",
             ".git/**",
-            "temp",
-            "temp/**",
+            ".cache",
+            ".cache/**",
             "node_modules",
             "node_modules/**",
             "dist",
@@ -84,8 +83,8 @@
             "**/.git/**",
             ".git",
             ".git/**",
-            "temp",
-            "temp/**",
+            ".cache",
+            ".cache/**",
             "node_modules",
             "node_modules/**",
             "dist",
@@ -138,8 +137,8 @@
             "**/.git/**",
             ".git",
             ".git/**",
-            "temp",
-            "temp/**",
+            ".cache",
+            ".cache/**",
             "node_modules",
             "node_modules/**",
             "dist",
@@ -192,8 +191,8 @@
             "**/.git/**",
             ".git",
             ".git/**",
-            "temp",
-            "temp/**",
+            ".cache",
+            ".cache/**",
             "node_modules",
             "node_modules/**",
             "dist",
@@ -235,10 +234,9 @@
         "dependsOn": ["prettier", "eslint"]
       },
       "eslint:fix-command": {
-        "dependsOn": ["check:rules"],
         "run": { "kind": "npm", "script": "eslint", "args": ["--fix"] }
       },
-      "eslint:fix": { "dependsOn": ["check:rules", "eslint:fix-command"] },
+      "eslint:fix": { "dependsOn": ["eslint:fix-command"] },
       "lint:fix": { "dependsOn": ["fmt", "eslint:fix"] },
       "test:all": { "dependsOn": ["test", "e2e", "mutation"] },
       "docs": {
@@ -255,8 +253,8 @@
             "**/.git/**",
             ".git",
             ".git/**",
-            "temp",
-            "temp/**",
+            ".cache",
+            ".cache/**",
             "node_modules",
             "node_modules/**",
             "dist",

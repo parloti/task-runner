@@ -35,6 +35,9 @@ jobs:
       - name: 📦 Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: 🩹 Apply dependency patches
+        run: npx patch-package
+
       - name: 🧮 Compute next release version
         id: version
         env:
@@ -169,7 +172,7 @@ jobs:
               try {
                 await github.rest.issues.getLabel({ owner, repo, name });
               } catch {
-                await github.rest.issues.createLabel({ owner, repo, name, color }).catch(() => {});
+                await github.rest.issues.createLabel({ owner, repo, name, color }).catch(() => void 0);
               }
             };
 
@@ -183,4 +186,4 @@ jobs:
                 owner,
                 repo,
               })
-              .catch(() => {});
+              .catch(() => void 0);
