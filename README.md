@@ -155,7 +155,8 @@ the runner does not infer them. Groups can also declare `outputs`, such as
 `["packages/lib/dist/**/*"]`, to require intact artifacts before skipping their
 selected commands. Every output pattern must match a file.
 
-Successful results persist in `.cache/task-runner` (add `.cache/` to `.gitignore`).
+Successful results persist in `temp/task-runner/cache` (this repository ignores
+`temp/`).
 Content changes, added/deleted inputs, command changes, relevant environment or
 Node/platform changes, and missing/modified outputs invalidate entries.
 Progress shows `cached` and the prior success time; JSONL events explain misses.
@@ -178,7 +179,7 @@ one target never starts unrelated tasks. Canceled, blocked, and removed tasks
 are skipped. Cached groups containing a candidate are bypassed so it executes.
 Every completed run replaces the list, so a run with no failed tasks clears it.
 When invocations overlap, the latest completed run's list wins. This state is
-stored in `.cache/task-runner` beside the successful-result cache.
+stored in `temp/task-runner/cache` beside the successful-result cache.
 
 ## Library and presets
 

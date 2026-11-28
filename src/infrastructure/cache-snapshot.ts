@@ -32,7 +32,11 @@ export async function snapshotFiles(
       dot: true,
       expandDirectories: false,
       followSymbolicLinks: false,
-      ignore: [".cache/task-runner", ".cache/task-runner/**", ...exclude],
+      ignore: [
+        "temp/task-runner/cache",
+        "temp/task-runner/cache/**",
+        ...exclude,
+      ],
       onlyFiles: false,
     });
     for (const name of matches) {

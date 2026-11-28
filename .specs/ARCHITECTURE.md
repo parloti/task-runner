@@ -42,12 +42,12 @@
   commands settle; cache failures remain unsuccessful and retain command errors.
 - Infrastructure hashes explicit input/output files and named environment
   values; no manifest interpretation or dependency discovery is involved.
-  `.cache/task-runner` contains atomic successful-result records independently
+  `temp/task-runner/cache` contains atomic successful-result records independently
   of transient logs. Bootstrap injects this adapter, and `noCache` or CI mode
   bypasses reads while refreshing successful results. No artifact archive or
   remote cache exists.
 - Infrastructure stores failed task IDs from the latest completed run in a
-  config-scoped record under `.cache/task-runner`; locked, timestamp-ordered
+  config-scoped record under `temp/task-runner/cache`; locked, timestamp-ordered
   updates keep overlapping runs from replacing newer results. Bootstrap
   considers only still-configured command IDs already in the requested graph;
   it does not add out-of-plan tasks. Application scheduling prioritizes those

@@ -54,8 +54,9 @@ export function createFailedTaskStore(
   const configurationSuffix = isDefaultConfig ? "" : `-${configurationId}`;
   const file = path.join(
     root,
-    ".cache",
+    "temp",
     "task-runner",
+    "cache",
     `last-failed-tasks${configurationSuffix}.json`,
   );
   const lockPath = `${file}.lock`;

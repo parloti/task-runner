@@ -68,7 +68,11 @@ describe("cache failures and interrupted work", () => {
 
   it("reports cache persistence failures without losing command failures", async () => {
     // Arrange
-    writeFileSync(path.join(fixture.root, ".cache"), "not a directory");
+    mkdirSync(path.join(fixture.root, "temp"));
+    writeFileSync(
+      path.join(fixture.root, "temp", "task-runner"),
+      "not a directory",
+    );
     const graph = compileGraph(
       {
         ...cacheConfig,
@@ -173,7 +177,7 @@ describe("cache failures and interrupted work", () => {
     async (source) => {
       // Arrange
       await runCachedValidation(fixture.root);
-      const directory = path.join(fixture.root, ".cache", "task-runner");
+      const directory = path.join(fixture.root, "temp", "task-runner", "cache");
       for (const file of readdirSync(directory))
         writeFileSync(path.join(directory, file), source);
       // Act & Assert

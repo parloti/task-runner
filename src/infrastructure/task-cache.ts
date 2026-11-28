@@ -18,7 +18,7 @@ const digest = (value: unknown): string =>
  * @example `createTaskCache(root, true)` forces execution and refreshes records.
  */
 export function createTaskCache(root: string, noCache = false): ExecutionCache {
-  const directory = path.join(root, ".cache", "task-runner");
+  const directory = path.join(root, "temp", "task-runner", "cache");
   const initial = new Map<TaskId, string>();
   const snapshots = new Map<string, Promise<FileSnapshot>>();
   const finalSnapshots = new Map<string, Promise<FileSnapshot>>();

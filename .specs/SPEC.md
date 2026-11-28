@@ -106,12 +106,12 @@
 - Successful checkpoints survive later task failures or cancellation. Failed,
   blocked, and cancelled tasks are never recorded. Inputs changed during a run
   prevent recording a new successful entry.
-- Cache records live in `.cache/task-runner` independently of invocation logs.
+- Cache records live in `temp/task-runner/cache` independently of invocation logs.
   Writes replace individual records atomically; overlapping invocations cannot
   publish partial records. Records contain fingerprints, not source or
   environment contents. Cache read, validation, and write errors fail visibly.
   Symbolic-link inputs are rejected rather than silently ignoring their targets.
-- The latest run's failed command IDs are also stored in `.cache/task-runner`,
+- The latest run's failed command IDs are also stored in `temp/task-runner/cache`,
   independently of invocation logs and cache fingerprints, scoped to the
   selected config file. Overlapping runs preserve completion order. Runs with no
   failed tasks replace this list with an empty list.

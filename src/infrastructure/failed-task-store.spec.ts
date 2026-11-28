@@ -14,7 +14,13 @@ import { createFailedTaskStore } from "./failed-task-store";
 
 const fixture = { root: "" };
 const recordPath = (): string =>
-  path.join(fixture.root, ".cache", "task-runner", "last-failed-tasks.json");
+  path.join(
+    fixture.root,
+    "temp",
+    "task-runner",
+    "cache",
+    "last-failed-tasks.json",
+  );
 
 beforeEach(() => {
   fixture.root = mkdtempSync(path.join(tmpdir(), "runner-failed-tasks-"));
