@@ -101,6 +101,7 @@ describe("execution", () => {
           onEvent: (event) => {
             events.push(event);
           },
+          random: false,
         },
       );
       // Assert
@@ -144,7 +145,7 @@ describe("execution", () => {
         await new Promise((resolve) => setTimeout(resolve, 5));
         siblingWasAborted = signal.aborted;
       },
-      { concurrency: 2 },
+      { concurrency: 2, random: false },
     );
     expect(result.success).toBe(false);
     expect(calls).toEqual(["shared", "a", "b"]);
@@ -232,6 +233,7 @@ describe("execution", () => {
           onEvent: (event) => {
             events.push(event);
           },
+          random: false,
         },
       );
       // Assert

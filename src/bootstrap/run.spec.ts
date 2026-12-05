@@ -114,27 +114,31 @@ describe("runtime concurrency policy", () => {
     });
     const scenarios = [
       {
-        defaults: { concurrency: 2 },
+        defaults: { concurrency: 2, random: false },
         expected: 4,
         expectedKeepGoing: true,
+        expectedRandom: false,
         options: { concurrency: 4 },
       },
       {
         defaults: { ci: true, keepGoing: true },
         expected: 1,
         expectedKeepGoing: false,
+        expectedRandom: true,
         options: {},
       },
       {
-        defaults: { ci: true, keepGoing: true },
+        defaults: { ci: true, keepGoing: true, random: false },
         expected: 8,
         expectedKeepGoing: false,
-        options: { ci: false, keepGoing: false },
+        expectedRandom: true,
+        options: { ci: false, keepGoing: false, random: true },
       },
       {
         defaults: { ci: true, concurrency: 2, keepGoing: false },
         expected: 2,
         expectedKeepGoing: true,
+        expectedRandom: true,
         options: { keepGoing: true },
       },
     ];
@@ -155,6 +159,9 @@ describe("runtime concurrency policy", () => {
       expect(
         vi.mocked(executeGraph).mock.calls.map((call) => call[2].keepGoing),
       ).toEqual(scenarios.map(({ expectedKeepGoing }) => expectedKeepGoing));
+      expect(
+        vi.mocked(executeGraph).mock.calls.map((call) => call[2].random),
+      ).toEqual(scenarios.map(({ expectedRandom }) => expectedRandom));
     } finally {
       rmSync(directory, { force: true, recursive: true });
     }

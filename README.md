@@ -66,7 +66,7 @@ owns those decisions.
 
 The optional `defaults` object sets runner behavior when the corresponding CLI
 option is omitted. It accepts `ci`, `concurrency`, `collapse`, `keepGoing`,
-`maxTasks`, `noCache`, and `scroll`. An explicit CLI option takes precedence
+`maxTasks`, `noCache`, `random`, and `scroll`. An explicit CLI option takes precedence
 over its configured default; otherwise built-in defaults apply. The `CI`
 environment variable still enables CI behavior, and an explicitly configured
 concurrency can override its sequential concurrency default. CI bypasses
@@ -102,6 +102,7 @@ npm run check -- --no-scroll --collapse false --max-tasks 1000
 npm run check -- --no-cache
 npm run check -- --keep-going
 npm run check -- --no-keep-going
+npm run check -- --no-random
 ```
 
 Package keys are relative paths using `/`, or `.` for the root. Each package
@@ -126,7 +127,8 @@ selecting a root aggregate. Nested
 directories select their nearest containing configured package.
 `--config <path>` and `--package <relative-path>` override discovery/selection.
 Settings such as `--concurrency`, `--ci`, `--collapse`, `--keep-going`,
-`--max-tasks`, and `--scroll` override matching values in `defaults`.
+`--max-tasks`, `--random`/`--no-random`, and `--scroll` override matching
+values in `defaults`.
 The schema is exported as `@codeperfect/task-runner/schema.json`.
 
 ### Persistent successful-result cache
@@ -222,6 +224,10 @@ errors; they never set process exit status or install global signal handlers.
   its contents without inspecting scripts. Required npm scripts are attempted
   through npm and fail as task execution if missing; an optional npm script
   adds `--if-present` and succeeds when absent.
+- Ready tasks are admitted in random order by default, which can surface
+  undeclared cross-task dependencies. `--no-random`, `defaults.random: false`,
+  or `runTasks("check", { random: false })` restores deterministic graph order.
+  Explicit `dependsOn` constraints still gate admission in both modes.
 - Execute shared tasks once per invocation, with one global leaf-command limit.
 - Local runs default to adaptive concurrency. The scheduler starts with one
   command slot, samples CPU and memory once per second, and adds one slot after

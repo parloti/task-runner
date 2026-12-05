@@ -15,7 +15,7 @@
   keep-going options, cache bypass, and optional cancellation signal. The config declares every package path,
   task, dependency, and npm script reference the runner may execute.
 - The optional root `defaults` object can set `ci`, `concurrency`, `collapse`,
-  `keepGoing`, `maxTasks`, `noCache`, and `scroll`. Explicit CLI values take precedence over
+  `keepGoing`, `maxTasks`, `noCache`, `random`, and `scroll`. Explicit CLI values take precedence over
   configured defaults; omitted values use built-in defaults. A non-empty `CI`
   environment variable continues to enable CI behavior. CI bypasses cache
   reads and defaults to fail-fast execution; an explicit keep-going run option
@@ -51,6 +51,11 @@
 - Selected prerequisites must succeed before dependents start.
 - Each task identity executes once per run. Independent tasks can overlap up to
   the global leaf-command limit; dependency waits do not consume slots.
+- Ready tasks are admitted in random order by default to surface undeclared
+  cross-task dependencies. `--random`/`--no-random`, `defaults.random`, and the
+  library `random` option control this; `random: false` restores deterministic
+  graph order. Explicit `dependsOn` constraints still gate admission in both
+  modes, and saved-failure retry priority is preserved.
 - Local runs default to `auto`; CI runs default to one command when concurrency
   is omitted. Explicit CLI/config values, including `"auto"`, override the CI
   limit. Numeric concurrency remains a fixed positive integer limit.

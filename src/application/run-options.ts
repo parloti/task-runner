@@ -20,5 +20,7 @@ export interface RunOptions {
     packagePaths: readonly string[],
   ) => void;
   readonly package?: string;
+  /** Admit ready tasks in random order; defaults to true. */
+  readonly random?: boolean;
   readonly signal?: AbortSignal;
 }

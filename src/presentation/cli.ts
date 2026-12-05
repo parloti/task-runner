@@ -33,8 +33,10 @@ export function parseArguments(args: string[]): ParseArguments {
       "max-tasks": { type: "string" },
       "no-cache": { type: "boolean" },
       "no-keep-going": { type: "boolean" },
+      "no-random": { type: "boolean" },
       "no-scroll": { type: "boolean" },
       package: { type: "string" },
+      random: { type: "boolean" },
       scroll: { default: true, type: "boolean" },
     },
     strict: true,
@@ -42,7 +44,7 @@ export function parseArguments(args: string[]): ParseArguments {
   const names = positionals[0] === "run" ? positionals.slice(1) : positionals;
   if (!values.help && (names.length !== 1 || !names[0]))
     throw new Error(
-      "Usage: task-runner run <entrypoint> [--config path] [--package path] [--ci] [--concurrency n|auto] [--keep-going|--no-keep-going] [--collapse true|false] [--max-tasks n] [--no-scroll] [--no-cache]",
+      "Usage: task-runner run <entrypoint> [--config path] [--package path] [--ci] [--concurrency n|auto] [--keep-going|--no-keep-going] [--collapse true|false] [--max-tasks n] [--random|--no-random] [--no-scroll] [--no-cache]",
     );
   const concurrency =
     values.concurrency === "auto"
@@ -77,6 +79,12 @@ export function parseArguments(args: string[]): ParseArguments {
     keepGoingArgument === -1 && noKeepGoingArgument === -1
       ? undefined
       : keepGoingArgument > noKeepGoingArgument;
+  const randomArgument = optionArguments.lastIndexOf("--random");
+  const noRandomArgument = optionArguments.lastIndexOf("--no-random");
+  const random =
+    randomArgument === -1 && noRandomArgument === -1
+      ? undefined
+      : randomArgument > noRandomArgument;
   return {
     entrypoint: names[0] ?? "",
     help: values.help === true,
@@ -91,6 +99,7 @@ export function parseArguments(args: string[]): ParseArguments {
       ...(maxTasks !== undefined && { maxTasks }),
       ...(keepGoing !== undefined && { keepGoing }),
       ...(values["no-cache"] !== undefined && { noCache: values["no-cache"] }),
+      ...(random !== undefined && { random }),
       scroll,
     },
   };

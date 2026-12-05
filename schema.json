@@ -37,6 +37,10 @@
           "type": "boolean",
           "description": "Bypass cache reads and refresh successful records by default."
         },
+        "random": {
+          "type": "boolean",
+          "description": "Admit ready tasks in random order to surface undeclared cross-task dependencies; false restores deterministic graph order."
+        },
         "scroll": { "type": "boolean" }
       }
     },

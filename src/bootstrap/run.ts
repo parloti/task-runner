@@ -121,6 +121,7 @@ export async function runTasks(
           (ci ? false : (config.defaults?.keepGoing ?? true)),
         onEvent,
         priorityTasks,
+        random: options.random ?? config.defaults?.random ?? true,
         ...(options.signal !== undefined && { signal: options.signal }),
       },
     );

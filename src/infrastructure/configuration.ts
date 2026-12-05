@@ -204,6 +204,7 @@ function parseDefaults(value: unknown): RunnerDefaults {
       "keepGoing",
       "maxTasks",
       "noCache",
+      "random",
       "scroll",
     ],
     "defaults",
@@ -219,6 +220,8 @@ function parseDefaults(value: unknown): RunnerDefaults {
     throw new TypeError("Expected boolean: defaults keepGoing");
   if (input["noCache"] !== undefined && typeof input["noCache"] !== "boolean")
     throw new TypeError("Expected boolean: defaults noCache");
+  if (input["random"] !== undefined && typeof input["random"] !== "boolean")
+    throw new TypeError("Expected boolean: defaults random");
   if (input["scroll"] !== undefined && typeof input["scroll"] !== "boolean")
     throw new TypeError("Expected boolean: defaults scroll");
   const concurrency = input["concurrency"];
@@ -242,6 +245,7 @@ function parseDefaults(value: unknown): RunnerDefaults {
   const keepGoing = input["keepGoing"];
   const maxTasks = input["maxTasks"];
   const noCache = input["noCache"];
+  const random = input["random"];
   const scroll = input["scroll"];
   return {
     ...(ci !== undefined && { ci }),
@@ -250,6 +254,7 @@ function parseDefaults(value: unknown): RunnerDefaults {
     ...(keepGoing !== undefined && { keepGoing }),
     ...(maxTasks !== undefined && { maxTasks }),
     ...(noCache !== undefined && { noCache }),
+    ...(random !== undefined && { random }),
     ...(scroll !== undefined && { scroll }),
   };
 }

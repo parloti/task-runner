@@ -34,6 +34,9 @@
   already in the requested graph. The scheduler prioritizes those selected
   targets and their selected prerequisites without creating a second execution
   path.
+- Ready-task admission order is randomized by default (`random` option,
+  `--random`/`--no-random`, `defaults.random`); `random: false` restores graph
+  order. Shuffling never bypasses `dependsOn` gating or retry priority.
 - Caller-declared `CacheDefinition` values survive config parsing, preset
   construction, and graph compilation. Application cache planning checks outer
   groups first and marks selected members reusable without changing task

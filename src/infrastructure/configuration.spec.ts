@@ -86,6 +86,10 @@ describe("configuration boundary", () => {
       value: { ...valid(), defaults: { scroll: 1 } },
     },
     {
+      error: "Expected boolean: defaults random",
+      value: { ...valid(), defaults: { random: "yes" } },
+    },
+    {
       error: "Concurrency must be auto or a positive integer",
       value: { ...valid(), defaults: { concurrency: "2" } },
     },
@@ -192,6 +196,7 @@ describe("configuration boundary", () => {
         concurrency: 3,
         keepGoing: true,
         maxTasks: 500,
+        random: false,
         scroll: false,
       },
       expected: {
@@ -200,6 +205,7 @@ describe("configuration boundary", () => {
         concurrency: 3,
         keepGoing: true,
         maxTasks: 500,
+        random: false,
         scroll: false,
       },
     },

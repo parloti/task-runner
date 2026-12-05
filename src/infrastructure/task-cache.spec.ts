@@ -127,6 +127,7 @@ describe("persistent successful checkpoints", () => {
         onEvent: (event) => {
           events.push(event);
         },
+        random: false,
       },
     );
 

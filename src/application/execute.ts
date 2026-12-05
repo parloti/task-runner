@@ -11,6 +11,7 @@ import type {
 import type { ConcurrencyController } from "./concurrency";
 
 import { normalizeExecutionError, TaskCancelledError } from "../domain";
+import { randomOrder } from "./random-order";
 import {
   type ExecutionCache,
   prepareCachedTasks,
@@ -27,6 +28,8 @@ export interface ExecutionOptions {
   readonly keepGoing?: boolean;
   readonly onEvent?: (event: TaskEvent) => void;
   readonly priorityTasks?: readonly TaskId[];
+  /** Admit ready tasks in random order; defaults to true. */
+  readonly random?: boolean;
   readonly signal?: AbortSignal;
 }
 
@@ -96,6 +99,15 @@ export async function executeGraph(
         Number(priorityTasks.has(right.id)) -
         Number(priorityTasks.has(left.id)),
     );
+  const admissionOrder =
+    options.random === false
+      ? orderedTasks
+      : [
+          ...orderedTasks.filter((task) => priorityTasks.has(task.id)),
+          ...randomOrder(
+            orderedTasks.filter((task) => !priorityTasks.has(task.id)),
+          ),
+        ];
   const transition = (
     task: CompiledTask,
     status: TaskStatus,
@@ -174,7 +186,7 @@ export async function executeGraph(
     ) {
       const concurrencyRevision = options.concurrencyController?.revision;
       let progressed = false;
-      for (const task of orderedTasks) {
+      for (const task of admissionOrder) {
         if (states.get(task.id) !== "pending") continue;
         const dependencies = task.dependsOn.map((id) => states.get(id));
         if (

@@ -81,6 +81,7 @@ export async function runCachedValidation(
       onEvent: (event) => {
         events.push(event);
       },
+      random: false,
     },
   );
   return { calls, events, result };

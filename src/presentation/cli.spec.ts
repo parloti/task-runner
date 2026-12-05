@@ -23,8 +23,20 @@ describe("command-line contract", () => {
     expect(result.options.keepGoing).toBe(expected);
   });
   it.each([
+    { args: ["build", "--random"], expected: true },
+    { args: ["build", "--no-random"], expected: false },
+    { args: ["build", "--random", "--no-random"], expected: false },
+    { args: ["build", "--no-random", "--random"], expected: true },
+  ])("parses random order override: $args", ({ args, expected }) => {
+    // Arrange & Act
+    const result = parseArguments(args);
+    // Assert
+    expect(result.options.random).toBe(expected);
+  });
+  it.each([
     { args: ["run", "--", "--keep-going"], entrypoint: "--keep-going" },
     { args: ["run", "--", "--no-keep-going"], entrypoint: "--no-keep-going" },
+    { args: ["run", "--", "--no-random"], entrypoint: "--no-random" },
   ])(
     "does not parse task names after -- as options: $entrypoint",
     ({ args, entrypoint }) => {
@@ -33,6 +45,7 @@ describe("command-line contract", () => {
       // Assert
       expect(result.entrypoint).toBe(entrypoint);
       expect(result.options).not.toHaveProperty("keepGoing");
+      expect(result.options).not.toHaveProperty("random");
     },
   );
   it("accepts --scroll without changing execution options", () => {

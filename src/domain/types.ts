@@ -51,6 +51,8 @@ export interface RunnerDefaults {
   readonly keepGoing?: boolean;
   readonly maxTasks?: number;
   readonly noCache?: boolean;
+  /** Admit ready tasks in random order; defaults to true. */
+  readonly random?: boolean;
   readonly scroll?: boolean;
 }
 
