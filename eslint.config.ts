@@ -3,7 +3,12 @@ import { defineConfig } from "eslint/config";
 
 /** CodePerfect ESLint configuration. */
 const codePerfect = await config({
-  plugins: { playwright: false, "rxjs-x": false, "vitest-e2e": true },
+  plugins: {
+    boundaries: false,
+    playwright: false,
+    "rxjs-x": false,
+    "vitest-e2e": true,
+  },
 });
 
 /** Combined ESLint configuration for the solution. */

@@ -1,1 +1,50 @@
-{}
+{
+  ".github/ISSUE_TEMPLATE/docs_request.md": {
+    "hash": "ed991afd69a6c2e70828cee28171a7170a0c92ef44259ff9989115ff240fbd67",
+    "reviewedAt": "2026-12-05T14:06:22.514Z"
+  },
+  ".github/ISSUE_TEMPLATE/bug_report.md": {
+    "hash": "82fa882ba13f9f5601f1570dfe15b4cfce7bf0af31e8d5a28ef285a9d686a680",
+    "reviewedAt": "2026-12-05T14:06:26.557Z"
+  },
+  ".github/ISSUE_TEMPLATE/feature_request.md": {
+    "hash": "261215c844bca4353dc244b9a389bb3a0eaae24629a62bf731470d48d2055e15",
+    "reviewedAt": "2026-12-05T14:06:29.333Z"
+  },
+  ".github/workflows/feature-pr.yml": {
+    "hash": "8292d3abf2a99acbe2c8e9f13feb8f2dcd6aceeb247c7c38568434e3d2a26e0c",
+    "reviewedAt": "2026-12-05T14:06:50.397Z"
+  },
+  ".github/workflows/release-pr.yml": {
+    "hash": "5984c489dff75264b85109e09de4daf733131b605b77b96f74f115eaeea3d1fa",
+    "reviewedAt": "2026-12-05T14:06:53.061Z"
+  },
+  ".husky/commit-msg": {
+    "hash": "0d8fe316a1c1c1b2c29afc473c4fa046140ad1ad5575c3364efade26751b3258",
+    "reviewedAt": "2026-12-05T14:07:03.093Z"
+  },
+  ".husky/post-merge": {
+    "hash": "c05bc09777988f107f9a2330fb8fd358497811bf1e67c87982fbbca21e365768",
+    "reviewedAt": "2026-12-05T14:07:05.620Z"
+  },
+  ".husky/pre-commit": {
+    "hash": "4ba8c1dff52645990c1d920d04cc0cde5ae8fea59d0ec40af7376b6d6963661f",
+    "reviewedAt": "2026-12-05T14:07:07.893Z"
+  },
+  "scripts/lint-staged.ts": {
+    "hash": "ff3a9e09761553e9163672d94037f20721733f5fa838b43819fe654dbe45629a",
+    "reviewedAt": "2026-12-05T14:07:47.320Z"
+  },
+  "scripts/nuke.ts": {
+    "hash": "8390f35b19fa3fb3570a0b7c422300b621b1cdcd1be2b989de8cd2a0471baa55",
+    "reviewedAt": "2026-12-05T14:07:54.111Z"
+  },
+  "scripts/install-task-runner-shim.ts": {
+    "hash": "425d33608db0337b46aa3c5ccb30bd65f03540b637d3bd2817007ae1c6696098",
+    "reviewedAt": "2026-12-05T14:10:01.341Z"
+  },
+  "scripts/mark-cli-executable.ts": {
+    "hash": "7b936dcb2730717fd40c2c0d2a8d01cc6280d484a40b0de3cc20d578b29e86f5",
+    "reviewedAt": "2026-12-05T14:11:31.747Z"
+  }
+}

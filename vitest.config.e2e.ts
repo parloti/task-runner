@@ -1,7 +1,8 @@
 import { defineConfig } from "vitest/config";
 
 const config = defineConfig({
-  cacheDir: "node_modules/.vitest/e2e",
+  cacheDir: "temp/.vitest/e2e",
+  environments: { ssr: { resolve: { conditions: ["source"] } } },
   test: {
     clearMocks: true,
     coverage: {
@@ -9,9 +10,9 @@ const config = defineConfig({
       exclude: ["**/*.spec.ts"],
       include: ["src/**/*.ts"],
       reportsDirectory: "coverage/e2e",
-      thresholds: { branches: 30, functions: 30, lines: 30, statements: 30 },
+      thresholds: { branches: 35, functions: 35, lines: 35, statements: 35 },
     },
-    fsModuleCachePath: "node_modules/.vitest-cache/e2e",
+    fsModuleCachePath: "temp/.vitest-cache/e2e",
     include: ["tests/e2e/**/*.e2e.ts"],
     mockReset: true,
     name: "task-runner-e2e",

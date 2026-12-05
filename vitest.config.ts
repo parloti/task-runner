@@ -1,7 +1,8 @@
 import { defineConfig } from "vitest/config";
 
 const config = defineConfig({
-  cacheDir: "node_modules/.vitest/unit",
+  cacheDir: "temp/.vitest/unit",
+  environments: { ssr: { resolve: { conditions: ["source"] } } },
   test: {
     clearMocks: true,
     coverage: {
@@ -10,7 +11,7 @@ const config = defineConfig({
       reportsDirectory: "coverage/unit",
       thresholds: { branches: 95, functions: 95, lines: 95, statements: 95 },
     },
-    fsModuleCachePath: "node_modules/.vitest-cache/unit",
+    fsModuleCachePath: "temp/.vitest-cache/unit",
     include: ["src/**/*.spec.ts", "tests/support/**/*.spec.ts"],
     mockReset: true,
     name: "task-runner-unit",

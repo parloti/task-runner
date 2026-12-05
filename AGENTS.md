@@ -46,3 +46,50 @@
   with bounded retries and preserve subprocess failures if cleanup also fails.
 - Current contracts: [.specs/SPEC.md](.specs/SPEC.md).
 - Current structure: [.specs/ARCHITECTURE.md](.specs/ARCHITECTURE.md).
+
+## Generated files
+
+This section is managed by the repository tooling; edits inside it are
+reverted on the next run.
+
+The tooling generates and maintains the following files. Do not edit
+them by hand; changes are overwritten on the next run:
+
+- `.czrc`
+- `.editorconfig`
+- `.github/workflows/feature-pr.yml`
+- `.github/workflows/release-pr.yml`
+- `.github/workflows/release.yml`
+- `.gitignore`
+- `.husky/commit-msg`
+- `.husky/post-merge`
+- `.husky/pre-commit`
+- `.nvmrc`
+- `.prettierignore`
+- `commitlint.config.ts`
+- `eslint.config.ts`
+- `lint-staged.config.ts`
+- `patches/eslint-plugin-import-x+4.19.0.patch`
+- `prettier.config.ts`
+- `release.config.ts`
+- `scripts/lint-staged.ts`
+- `scripts/nuke.ts`
+- `stryker.config.json`
+- `task-runner.json`
+- `tsconfig.app.json`
+- `tsconfig.base.json`
+- `tsconfig.e2e.json`
+- `tsconfig.json`
+- `tsconfig.spec.json`
+- `tsconfig.types.json`
+- `typedoc.json`
+- `vitest.config.e2e.ts`
+- `vitest.config.ts`
+- `vitest.setup.ts`
+
+Managed `package.json` fields (`scripts`, `imports`, `exports`,
+`engines`, and pinned dev dependencies) are rewritten by the tooling as well.
+
+If you find a bug or incompatibility in a generated file, do not patch
+the file. Report the problem to the user or the repository tooling
+owner so the generator can be fixed instead.

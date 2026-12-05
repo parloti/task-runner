@@ -72,6 +72,11 @@
         "dependsOn": ["compile"],
         "run": { "kind": "npm", "script": "resolve-paths" }
       },
+      "typecheck": { "run": { "kind": "npm", "script": "typecheck" } },
+      "e2e": {
+        "dependsOn": ["build"],
+        "run": { "kind": "npm", "script": "e2e" }
+      },
       "tdd": { "run": { "kind": "npm", "script": "tdd" } },
       "test": {
         "cache": {
@@ -125,8 +130,6 @@
         },
         "run": { "kind": "npm", "script": "test" }
       },
-      "typecheck": { "run": { "kind": "npm", "script": "typecheck" } },
-      "e2e": { "run": { "kind": "npm", "script": "e2e" } },
       "mutation": {
         "cache": {
           "env": ["CI", "NODE_ENV", "NODE_OPTIONS"],
@@ -239,6 +242,7 @@
       "eslint:fix": { "dependsOn": ["eslint:fix-command"] },
       "lint:fix": { "dependsOn": ["fmt", "eslint:fix"] },
       "test:all": { "dependsOn": ["test", "e2e", "mutation"] },
+      "test:all:fast": { "dependsOn": ["test", "e2e"] },
       "docs": {
         "dependsOn": ["build"],
         "run": { "kind": "npm", "optional": true, "script": "docs" }
@@ -295,6 +299,66 @@
           "outputs": ["dist/**/*"]
         },
         "dependsOn": ["build", "pack", "typecheck", "lint", "docs", "test:all"]
+      },
+      "validate:fast": {
+        "cache": {
+          "env": ["CI", "NODE_ENV", "NODE_OPTIONS"],
+          "exclude": [
+            "**/node_modules",
+            "**/node_modules/**",
+            "**/.git",
+            "**/.git/**",
+            ".git",
+            ".git/**",
+            ".cache",
+            ".cache/**",
+            "node_modules",
+            "node_modules/**",
+            "dist",
+            "dist/**",
+            "build",
+            "build/**",
+            "out",
+            "out/**",
+            "coverage",
+            "coverage/**",
+            "logs",
+            "logs/**",
+            "reports",
+            "reports/**",
+            ".stryker-tmp",
+            ".stryker-tmp/**",
+            ".angular",
+            ".angular/**",
+            ".vscode",
+            ".vscode/**",
+            ".idea",
+            ".idea/**",
+            "playwright-report",
+            "playwright-report/**",
+            "test-results",
+            "test-results/**",
+            "blob-report",
+            "blob-report/**",
+            "docs/api",
+            "docs/api/**",
+            "*.tsbuildinfo",
+            "*.log",
+            "*.tgz",
+            ".eslintcache",
+            ".stylelintcache"
+          ],
+          "inputs": ["**/*"],
+          "outputs": ["dist/**/*"]
+        },
+        "dependsOn": [
+          "build",
+          "pack",
+          "typecheck",
+          "lint",
+          "docs",
+          "test:all:fast"
+        ]
       }
     }
   },

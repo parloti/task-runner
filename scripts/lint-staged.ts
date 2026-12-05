@@ -5,6 +5,14 @@ import { execSync } from "node:child_process";
 const MS_PER_SEC = 1000;
 
 /**
+ * Maximum lint-staged argument length on Windows. cmd.exe rejects command
+ * lines above 8191 characters, and lint-staged's own platform default does
+ * not account for the quoting added when arguments are forwarded through
+ * cmd.exe, so a conservative margin is required for large commits.
+ */
+const MAX_ARG_LENGTH_WINDOWS = 6000;
+
+/**
  * Display a warning banner about not modifying files during lint-staged execution.
  * @example
  * ```typescript
@@ -55,9 +63,14 @@ const logSuccess = (getTimeDiff: () => string): void => {
  */
 const runLintStagedCommand = (getTimeDiff: () => string): void => {
   try {
-    execSync(`npx --yes lint-staged --config lint-staged.config.ts`, {
-      stdio: "inherit",
-    });
+    const maxArgLength =
+      process.platform === "win32"
+        ? ` --max-arg-length ${MAX_ARG_LENGTH_WINDOWS.toFixed(0)}`
+        : "";
+    execSync(
+      `npx --yes lint-staged --config lint-staged.config.ts${maxArgLength}`,
+      { stdio: "inherit" },
+    );
     logSuccess(getTimeDiff);
   } catch (error) {
     const message = `"lint-staged" ${chalk.bold.underline.red("FAILED")} in ${getTimeDiff()}`;
