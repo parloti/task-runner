@@ -206,7 +206,7 @@ describe("packed distribution", () => {
       ).toBe(true);
       expect(cli.stderr).toBe("");
       expect(library.stdout).toContain('"success":true');
-      expect(library.stdout).toContain('"version":2');
+      expect(library.stdout).toContain('"version":3');
       expect(library.stdout).toContain('"build":"leaf"');
       expect(
         existsSync(

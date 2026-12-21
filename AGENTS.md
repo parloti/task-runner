@@ -8,14 +8,17 @@
   complete caller-supplied task definitions and returns schema-compatible
   runner JSON; never discover packages, infer tools, choose scripts, or define
   workflow policy here.
-- Use version-2 package-local task definitions and readable local/qualified
-  references, never serialized array identities or a separate entrypoint map.
-  Omit empty dependencies; keep package pack as a direct npm command.
+- Use version-2 or version-3 package-local task definitions and readable
+  local/qualified references, never serialized array identities or a separate
+  entrypoint map. Version 3 lists group members in `subtasks`; `dependsOn`
+  orders command tasks only. Omit empty dependencies; keep package pack as a
+  direct npm command.
 - One scheduler owns execution. Renderers consume events and never schedule
   commands or re-resolve prerequisites.
 - Start at the requested task or group members. Command `dependsOn` only orders
   selected tasks; never pull earlier phases into direct commands or aliases.
-  Groups must explicitly list every command they intend to run.
+  Groups must explicitly list every command they intend to run (`subtasks` in
+  version 3, `dependsOn` in version 2).
 - Consumers own package discovery, task-group policy, npm script definitions,
   and selection of direct npm wrappers. The runner consumes the resulting
   explicit config and never infers repository workflows.

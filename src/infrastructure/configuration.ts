@@ -1,15 +1,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import type {
-  Command,
-  RunnerConfig,
-  RunnerDefaults,
-  TaskDefinition,
-} from "../domain";
+import type { RunnerConfig, RunnerDefaults, TaskDefinition } from "../domain";
 
-import { resolveTaskReference, taskReference } from "../domain";
-import { parseCacheDefinition } from "./cache-configuration";
+import { knownKeys, object } from "./configuration-values";
+import { parseTaskDefinition } from "./task-definition";
 
 /**
  * Locate the nearest task-runner configuration or resolve an explicit path.
@@ -67,15 +62,17 @@ export function findPackage(
 }
 
 /**
- * Validate and normalize an unknown version-2 task-runner configuration.
+ * Validate and normalize an unknown version-2 or version-3 task-runner
+ * configuration.
  * @param value Parsed JSON value at the configuration boundary.
  * @returns A validated runner configuration.
  * @example `parseConfiguration(JSON.parse(source))` validates parsed JSON.
  */
 export function parseConfiguration(value: unknown): RunnerConfig {
   const input = object(value, "configuration");
-  if (input["version"] !== 2)
-    throw new Error("Unsupported configuration version; expected 2");
+  const version = input["version"];
+  if (version !== 2 && version !== 3)
+    throw new Error("Unsupported configuration version; expected 2 or 3");
   knownKeys(
     input,
     ["$comment", "defaults", "packages", "version"],
@@ -105,23 +102,7 @@ export function parseConfiguration(value: unknown): RunnerConfig {
     const tasks: Record<string, TaskDefinition> = Object.fromEntries([]);
     const taskEntries = Object.entries(object(item, name));
     for (const [taskName, value] of taskEntries) {
-      const id = taskReference(name, taskName);
-      const task = object(value, id);
-      knownKeys(task, ["cache", "dependsOn", "run"], `task ${id}`);
-      const dependencies =
-        task["dependsOn"] === undefined
-          ? []
-          : strings(task["dependsOn"], "dependencies").map((reference) => {
-              resolveTaskReference(name, reference);
-              return reference;
-            });
-      tasks[taskName] = {
-        ...(task["cache"] !== undefined && {
-          cache: parseCacheDefinition(task["cache"]),
-        }),
-        ...(dependencies.length > 0 && { dependsOn: dependencies }),
-        ...(task["run"] !== undefined && { run: command(task["run"]) }),
-      };
+      tasks[taskName] = parseTaskDefinition(name, taskName, value, version);
     }
     packages[name] = tasks;
   }
@@ -129,62 +110,8 @@ export function parseConfiguration(value: unknown): RunnerConfig {
     ...(comment !== undefined && { $comment: comment }),
     ...(configDefaults !== undefined && { defaults: configDefaults }),
     packages,
-    version: 2,
+    version,
   };
-}
-
-/**
- * Validate and normalize an npm or shell command definition.
- * @param value Unknown command value from the configuration.
- * @returns A supported command definition.
- * @example `command({ kind: "shell", command: "node build.js" })` validates a shell command.
- */
-function command(value: unknown): Command {
-  const input = object(value, "command");
-  if (input["kind"] === "shell")
-    return { command: text(input["command"], "shell command"), kind: "shell" };
-  if (input["kind"] !== "npm")
-    throw new Error("Command kind must be npm or shell");
-  if (input["optional"] !== undefined && typeof input["optional"] !== "boolean")
-    throw new Error("optional must be boolean");
-  return {
-    kind: "npm",
-    script: text(input["script"], "npm script"),
-    ...(input["args"] !== undefined && {
-      args: strings(input["args"], "npm args"),
-    }),
-    ...(input["optional"] !== undefined && { optional: input["optional"] }),
-  };
-}
-
-/**
- * Reject properties that are outside a configuration object's contract.
- * @param value Object being checked.
- * @param allowed Property names accepted for this object.
- * @param label Context included in an unknown-property error.
- * @example `knownKeys(task, ["run"], "task build")` rejects undeclared fields.
- */
-function knownKeys(
-  value: Record<string, unknown>,
-  allowed: readonly string[],
-  label: string,
-): void {
-  const unknown = Object.keys(value).find((key) => !allowed.includes(key));
-  if (unknown !== undefined)
-    throw new Error(`Unknown property "${unknown}" in ${label}`);
-}
-
-/**
- * Require a non-array object at a configuration boundary.
- * @param value Unknown value to validate.
- * @param label Context included in a validation error.
- * @returns The value narrowed to a string-keyed object.
- * @example `object(parsed, "configuration")` checks the configuration root.
- */
-function object(value: unknown, label: string): Record<string, unknown> {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    throw new Error(`Expected object: ${label}`);
-  return value as Record<string, unknown>;
 }
 
 /**
@@ -257,34 +184,4 @@ function parseDefaults(value: unknown): RunnerDefaults {
     ...(random !== undefined && { random }),
     ...(scroll !== undefined && { scroll }),
   };
-}
-
-/**
- * Require an array containing only strings.
- * @param value Unknown value to validate.
- * @param label Context included in a validation error.
- * @returns A checked string array.
- * @example `strings(input["args"], "npm args")` validates command arguments.
- */
-function strings(value: unknown, label: string): string[] {
-  if (!Array.isArray(value))
-    throw new TypeError(`Expected string array: ${label}`);
-  return value.map((item: unknown) => {
-    if (typeof item !== "string")
-      throw new TypeError(`Expected string: ${label}`);
-    return item;
-  });
-}
-
-/**
- * Require a non-empty string at a configuration boundary.
- * @param value Unknown value to validate.
- * @param label Context included in a validation error.
- * @returns The validated string.
- * @example `text(input["script"], "npm script")` validates a script name.
- */
-function text(value: unknown, label: string): string {
-  if (typeof value !== "string" || value.trim() === "")
-    throw new Error(`Expected non-empty string: ${label}`);
-  return value;
 }

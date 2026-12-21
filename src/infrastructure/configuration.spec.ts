@@ -56,6 +56,46 @@ describe("configuration boundary", () => {
     { error: "Expected object", value: JSON.parse("null") as unknown },
     { error: "Expected object", value: [] },
     { error: "Unsupported", value: { ...valid(), version: 1 } },
+    { error: "Unsupported", value: { ...valid(), version: 4 } },
+    {
+      error: 'Unknown property "subtasks" in task check',
+      value: withTask({ subtasks: ["build"] }),
+    },
+    {
+      error: "Task check dependsOn requires a run command",
+      value: {
+        packages: { ".": { check: { dependsOn: ["build"] } } },
+        version: 3,
+      },
+    },
+    {
+      error: "Task check subtasks requires a commandless task",
+      value: {
+        packages: {
+          ".": {
+            check: {
+              run: { command: "echo hi", kind: "shell" },
+              subtasks: ["build"],
+            },
+          },
+        },
+        version: 3,
+      },
+    },
+    {
+      error: "Missing package in task reference",
+      value: {
+        packages: { ".": { check: { subtasks: ["#orphan"] } } },
+        version: 3,
+      },
+    },
+    {
+      error: "Expected string array: subtasks",
+      value: {
+        packages: { ".": { check: { subtasks: "build" } } },
+        version: 3,
+      },
+    },
     { error: 'Unknown property "tasks"', value: { ...valid(), tasks: {} } },
     {
       error: "Expected string: configuration $comment",
@@ -174,6 +214,25 @@ describe("configuration boundary", () => {
         "apps/web": { group: { dependsOn: [".#plain"] } },
       },
       version: 2,
+    };
+    // Act & Assert
+    expect(parseConfiguration(input)).toEqual(input);
+  });
+
+  it("parses version-3 subtasks membership separately from command ordering", () => {
+    // Arrange
+    const input = {
+      packages: {
+        ".": {
+          build: { run: { command: "tsc", kind: "shell" } },
+          check: {
+            dependsOn: ["build"],
+            run: { kind: "npm", script: "check" },
+          },
+          validate: { subtasks: ["build", "check"] },
+        },
+      },
+      version: 3,
     };
     // Act & Assert
     expect(parseConfiguration(input)).toEqual(input);

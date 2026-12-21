@@ -3,7 +3,7 @@
 ## Scope
 
 - Standalone CLI and reusable library for executing task graphs explicitly
-  declared in version-2 JSON.
+  declared in version-2 or version-3 JSON.
 - An optional typed config constructor that formats caller-supplied task
   definitions as runner JSON.
 - No package discovery, tool inference, workflow selection, watch daemon, remote
@@ -11,7 +11,7 @@
 
 ## Execution contract
 
-- Input: version-2 JSON config, task name, package scope, CI/concurrency and
+- Input: version-2 or version-3 JSON config, task name, package scope, CI/concurrency and
   keep-going options, cache bypass, and optional cancellation signal. The config declares every package path,
   task, dependency, and npm script reference the runner may execute.
 - The optional root `defaults` object can set `ci`, `concurrency`, `collapse`,
@@ -26,14 +26,18 @@
   or entrypoint mappings. Any local task is directly invocable. Bare dependency
   names resolve locally; `<package-path>#<task>` selects another package and
   `.#<task>` explicitly selects the root. `#` is reserved in paths and names.
-  Commandless tasks represent groups and aliases; their `dependsOn` lists select
-  members recursively, stopping at commands. A command's `dependsOn` only orders
-  tasks already selected; it never adds earlier commands or groups to the run.
+  Commandless tasks represent groups and aliases. Version 2 uses `dependsOn`
+  for both member selection and command ordering; version 3 splits the roles so
+  commandless tasks list members in `subtasks` and `dependsOn` is valid only on
+  command tasks. Members are selected recursively, stopping at commands. A
+  command's `dependsOn` only orders tasks already selected; it never adds
+  earlier commands or groups to the run. Version 3 rejects `dependsOn` on
+  commandless tasks and `subtasks` on command tasks.
   Direct commands start at themselves. Mutation groups and workspace aliases
   run only their selected mutation tasks, without tests or builds; dependencies
   between selected mutation tasks still apply. A `test:all` group explicitly
   selecting both `test` and `mutation` runs them in dependency order.
-  Version 1 is unsupported.
+  Versions other than 2 and 3 are unsupported.
   Generated configuration omits empty dependency lists.
 - Package paths are config-relative; invocation selects the nearest containing
   configured package, including when called from a nested directory.
@@ -262,7 +266,7 @@
 ## Config constructor
 
 - The optional `createWorkspacePreset` function accepts caller-supplied package
-  task definitions and optional runner defaults, then returns a version-2
+  task definitions and optional runner defaults, then returns a version-3
   `RunnerConfig` compatible with `task-runner.json`.
 - It may make convenience-only shape transformations, such as omitting empty
   dependency lists. It does not inspect a repository, generate npm scripts,

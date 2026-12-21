@@ -49,10 +49,25 @@ export function compileGraph(
     const definition = definitions.get(taskId(name));
     if (definition === undefined) throw new Error(`Unknown task: ${name}`);
     visiting.push(name);
-    const dependencies = (definition.task.dependsOn ?? []).map((reference) =>
+    const ordering = (definition.task.dependsOn ?? []).map((reference) =>
       resolveTaskReference(definition.package, reference),
     );
-    for (const dependency of dependencies) visit(dependency);
+    const members = (definition.task.subtasks ?? []).map((reference) =>
+      resolveTaskReference(definition.package, reference),
+    );
+    const commandless = definition.task.run === undefined;
+    if (config.version === 3) {
+      if (commandless && ordering.length > 0)
+        throw new Error(`Task ${name} dependsOn requires a run command`);
+      if (!commandless && members.length > 0)
+        throw new Error(`Task ${name} subtasks requires a commandless task`);
+    } else if (members.length > 0) {
+      throw new Error(`Task ${name} subtasks requires configuration version 3`);
+    }
+    const dependencies =
+      commandless && config.version === 3 ? members : ordering;
+    const references = new Set([...ordering, ...members]);
+    for (const dependency of references) visit(dependency);
     visiting.pop();
     graph.set(taskId(name), {
       ...(definition.task.cache !== undefined && {

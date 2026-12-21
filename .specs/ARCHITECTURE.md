@@ -9,8 +9,8 @@
 | `src/bootstrap`      | Runtime composition, logging, signals, executable                                                      | All layers                            |
 | `tests/e2e`          | Real subprocess and consumer behavior                                                                  | Public/runtime boundaries             |
 
-- Version-2 package-local JSON is validated at the IO boundary, including
-  optional runner defaults. Bootstrap combines configured defaults with explicit
+- Version-2 and version-3 package-local JSON is validated at the IO boundary,
+  including optional runner defaults. Bootstrap combines configured defaults with explicit
   CLI values before presentation starts; runtime defaults are also applied by
   the library runner, including cache bypass. Graph compilation resolves
   local and qualified references into one graph with canonical readable IDs
@@ -21,8 +21,10 @@
   including `--if-present` for optional tasks.
 - Graph task IDs become nominal `TaskId` values after reference validation.
 - Graph selection recursively expands commandless groups but stops at commands.
-  After selection, command dependencies are retained only when their targets
-  are selected. Groups explicitly list their members; aliases use the same rule.
+  Version 2 reads group membership from `dependsOn`; version 3 reads it from
+  `subtasks` and reserves `dependsOn` for command ordering. After selection,
+  command dependencies are retained only when their targets are selected.
+  Groups explicitly list their members; aliases use the same rule.
 - A single scheduler admits ready leaf commands and owns cancellation/state.
 - The scheduler uses a concurrency-controller port to wake when an adaptive
   command limit changes. Infrastructure samples host CPU/memory and Linux
@@ -99,7 +101,7 @@
   and leaves scheduler events, labels, and plain output unstyled.
 - Listr2 is not a dependency; rendering never introduces a second scheduler.
 - The optional config constructor accepts complete task definitions from its
-  caller and returns schema-compatible version-2 JSON. It does not create
+  caller and returns schema-compatible version-3 JSON. It does not create
   repository-specific scripts, task groups, or package inventories.
 - Preset construction lives in `src/domain/presets.ts` and depends only on
   domain config types, so it follows the existing domain boundary.

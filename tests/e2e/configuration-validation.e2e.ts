@@ -81,6 +81,32 @@ describe("configuration validation", () => {
       "Missing package in task reference",
     ],
     [
+      { packages: { ".": { check: { subtasks: ["build"] } } }, version: 2 },
+      'Unknown property "subtasks" in task check',
+    ],
+    [
+      {
+        packages: { ".": { build: {}, check: { dependsOn: ["build"] } } },
+        version: 3,
+      },
+      "Task check dependsOn requires a run command",
+    ],
+    [
+      {
+        packages: {
+          ".": {
+            build: {},
+            check: {
+              run: { command: "echo hi", kind: "shell" },
+              subtasks: ["build"],
+            },
+          },
+        },
+        version: 3,
+      },
+      "Task check subtasks requires a commandless task",
+    ],
+    [
       { packages: { ".": { check: { run: { kind: "bogus" } } } }, version: 2 },
       "Command kind must be npm or shell",
     ],

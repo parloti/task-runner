@@ -6,12 +6,12 @@ export interface WorkspacePresetInput {
 }
 
 /**
- * Format caller-defined tasks as a version-2 runner configuration.
+ * Format caller-defined tasks as a version-3 runner configuration.
  * @param input Config fields to format.
  * @param input.packages Complete caller-defined package task definitions.
  * @param input.defaults Optional runner defaults.
  * @returns JSON-compatible configuration for `task-runner.json`.
- * @example `createWorkspacePreset({ packages })` returns a version-2 config.
+ * @example `createWorkspacePreset({ packages })` returns a version-3 config.
  */
 export function createWorkspacePreset(
   input: WorkspacePresetInput,
@@ -28,6 +28,8 @@ export function createWorkspacePreset(
             dependsOn: definition.dependsOn,
           }),
         ...(definition.run !== undefined && { run: definition.run }),
+        ...(definition.subtasks !== undefined &&
+          definition.subtasks.length > 0 && { subtasks: definition.subtasks }),
       };
     }
     normalizedPackages[packagePath] = normalizedTasks;
@@ -35,6 +37,6 @@ export function createWorkspacePreset(
   return {
     ...(defaults !== undefined && { defaults }),
     packages: normalizedPackages,
-    version: 2,
+    version: 3,
   };
 }

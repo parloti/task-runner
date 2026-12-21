@@ -94,7 +94,7 @@ describe("workspace discovery", () => {
     }
   });
 
-  it("formats caller-defined workspace tasks as a version-2 preset", () => {
+  it("formats caller-defined workspace tasks as a version-3 preset", () => {
     // Act
     const preset = createWorkspacePreset({
       defaults: { concurrency: 2 },
@@ -102,7 +102,7 @@ describe("workspace discovery", () => {
         ".": {
           build: { run: { command: "build", kind: "shell" } },
           check: { dependsOn: [], run: { kind: "npm", script: "check" } },
-          validate: { cache: { inputs: ["src/**"] }, dependsOn: ["build"] },
+          validate: { cache: { inputs: ["src/**"] }, subtasks: ["build"] },
         },
         app: { test: { run: { kind: "npm", script: "test" } } },
       },
@@ -114,11 +114,11 @@ describe("workspace discovery", () => {
         ".": {
           build: { run: { command: "build", kind: "shell" } },
           check: { run: { kind: "npm", script: "check" } },
-          validate: { cache: { inputs: ["src/**"] }, dependsOn: ["build"] },
+          validate: { cache: { inputs: ["src/**"] }, subtasks: ["build"] },
         },
         app: { test: { run: { kind: "npm", script: "test" } } },
       },
-      version: 2,
+      version: 3,
     } satisfies RunnerConfig);
   });
 });

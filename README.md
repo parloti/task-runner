@@ -37,7 +37,7 @@ Put `task-runner.json` at the repository root:
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "defaults": {
     "concurrency": 3,
     "collapse": false,
@@ -52,7 +52,7 @@ Put `task-runner.json` at the repository root:
         "run": { "kind": "npm", "script": "test" }
       },
       "docs": { "run": { "kind": "npm", "script": "docs", "optional": true } },
-      "check": { "dependsOn": ["compile", "test", "docs"] }
+      "check": { "subtasks": ["compile", "test", "docs"] }
     }
   }
 }
@@ -113,15 +113,18 @@ dependency such as `compile` refers to the same package. Use
 The `#` separator is reserved in package paths and task names.
 Commandless tasks provide groups and aliases; any task is directly invocable.
 Invoking a command starts at that command without pulling in earlier steps.
-Groups recursively select the members listed in their `dependsOn`, stopping at
-commands. Command dependencies only order tasks already selected.
+In version 3, groups recursively select the members listed in their `subtasks`,
+stopping at commands, while `dependsOn` is valid only on command tasks and
+orders tasks already selected. Version 2 configurations remain supported; there
+`dependsOn` serves both roles.
 For example, `task-runner run mutation` and `task-runner run mutation:back`
 skip `test`, including through workspace groups and aliases. Dependencies
 between selected mutation tasks are still respected. A `test:all` group that
 explicitly lists both `test` and `mutation` runs `test` first.
 Groups must list every intended command: a build pipeline lists `clean`,
 `compile`, and `resolve-paths`, not just its final step.
-Generated configuration omits empty dependency lists. Version 1 is not supported.
+Generated configuration omits empty dependency lists. Versions other than 2
+and 3 are not supported.
 Invoking from a workspace selects that package's task without accidentally
 selecting a root aggregate. Nested
 directories select their nearest containing configured package.
@@ -193,7 +196,7 @@ const preset = createWorkspacePreset({
   packages: {
     ".": {
       compile: { run: { kind: "npm", script: "compile" } },
-      check: { dependsOn: ["compile"] },
+      check: { subtasks: ["compile"] },
     },
   },
 });
@@ -207,7 +210,7 @@ const result = await runTasks("check", {
 ```
 
 `createWorkspacePreset` is a convenience-only config constructor. It accepts
-the complete task definitions chosen by the caller and returns a version-2
+the complete task definitions chosen by the caller and returns a version-3
 object compatible with `task-runner.json`; it does not inspect the project or
 decide which packages, scripts, or task groups to include. When a task
 references an npm script, that script's command remains in the configured

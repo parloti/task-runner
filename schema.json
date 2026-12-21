@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Task Runner configuration v2",
+  "title": "Task Runner configuration",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "packages"],
@@ -9,7 +9,10 @@
       "type": "string",
       "description": "Optional configuration comment, commonly used to mark generated files."
     },
-    "version": { "const": 2 },
+    "version": {
+      "description": "2 keeps dependsOn as group membership for commandless tasks; 3 uses subtasks for membership and reserves dependsOn for command ordering.",
+      "enum": [2, 3]
+    },
     "defaults": {
       "type": "object",
       "additionalProperties": false,
@@ -63,7 +66,15 @@
       "properties": {
         "cache": { "$ref": "#/$defs/cache" },
         "dependsOn": {
-          "description": "Group members for commandless tasks. For commands, ordering constraints only between tasks already selected; earlier tasks are not automatically included.",
+          "description": "Ordering constraints only between tasks already selected; earlier tasks are not automatically included. Version 2 also uses this list as group membership for commandless tasks; version 3 reserves it for command tasks.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[^#]+#)?[^#]*[^#\\s][^#]*$"
+          }
+        },
+        "subtasks": {
+          "description": "Version 3 group membership: commandless tasks recursively select the listed members, stopping at commands. Cannot be combined with run.",
           "type": "array",
           "items": {
             "type": "string",
@@ -94,7 +105,14 @@
             }
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["subtasks"] },
+          "then": { "not": { "required": ["run"] } },
+          "description": "subtasks defines commandless groups and cannot be combined with run."
+        }
+      ]
     },
     "cache": {
       "type": "object",

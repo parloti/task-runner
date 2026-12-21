@@ -40,7 +40,7 @@ export interface RunnerConfig {
   readonly packages: Readonly<
     Record<string, Readonly<Record<string, TaskDefinition>>>
   >;
-  readonly version: 2;
+  readonly version: 2 | 3;
 }
 
 export interface RunnerDefaults {
@@ -66,6 +66,7 @@ export interface TaskDefinition {
   readonly cache?: CacheDefinition;
   readonly dependsOn?: readonly string[];
   readonly run?: Command;
+  readonly subtasks?: readonly string[];
 }
 
 export interface TaskEvent {

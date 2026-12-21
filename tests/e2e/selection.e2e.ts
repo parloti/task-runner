@@ -100,4 +100,54 @@ describe("runtime task selection", () => {
       }
     },
   );
+
+  it("runs version-3 groups through subtasks and orders commands with dependsOn", async () => {
+    // Arrange
+    const directory = mkdtempSync(path.join(os.tmpdir(), "runner-selection-"));
+    const config: RunnerConfig = {
+      packages: {
+        ".": {
+          check: {
+            dependsOn: ["compile"],
+            run: { kind: "npm", script: "check" },
+          },
+          compile: { run: { kind: "npm", script: "compile" } },
+          validate: { subtasks: ["compile", "check"] },
+        },
+      },
+      version: 3,
+    };
+    writeFileSync(
+      path.join(directory, "task-runner.json"),
+      JSON.stringify(config),
+    );
+    const scripts = Object.fromEntries(
+      ["compile", "check"].map((task) => [
+        task,
+        String.raw`node -e "require('node:fs').appendFileSync('commands.log','${task}\n')"`,
+      ]),
+    );
+    writeFileSync(
+      path.join(directory, "package.json"),
+      JSON.stringify({ name: "root", scripts }),
+    );
+    try {
+      // Act: a direct command starts alone; the group then runs both in order.
+      const direct = await runTasks("check", { cwd: directory });
+      const grouped = await runTasks("validate", { cwd: directory });
+
+      // Assert
+      expect(direct.errors).toEqual([]);
+      expect(direct.success).toBe(true);
+      expect(grouped.errors).toEqual([]);
+      expect(grouped.success).toBe(true);
+      expect(
+        readFileSync(path.join(directory, "commands.log"), "utf8")
+          .trim()
+          .split("\n"),
+      ).toEqual(["check", "compile", "check"]);
+    } finally {
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
 });
