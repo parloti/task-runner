@@ -136,7 +136,10 @@ describe("real runtime", () => {
           },
         },
         end: { dependsOn: ["before", "missing"] },
-        missing: { run: { kind: "npm", script: "missing" } },
+        missing: {
+          dependsOn: ["before"],
+          run: { kind: "npm", script: "missing" },
+        },
       },
       {},
     );
