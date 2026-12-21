@@ -1,11 +1,5 @@
 export { executeGraph } from "./application";
-export type {
-  CacheLookup,
-  ConcurrencyController,
-  ExecutionCache,
-  ExecutionOptions,
-  RunOptions,
-} from "./application";
+export type { ExecutionOptions, RunOptions } from "./application";
 export { runTasks } from "./bootstrap";
 export { CommandFailedError, compileGraph, TaskCancelledError } from "./domain";
 export type {
@@ -19,6 +13,7 @@ export type {
   HostResourceSample,
   HostResourceUsage,
   RunnerConfig,
+  RunnerDefaults,
   RunResult,
   TaskDefinition,
   TaskEvent,

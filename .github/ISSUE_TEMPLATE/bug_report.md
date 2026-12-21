@@ -1,19 +1,53 @@
-## Description
+---
+name: Bug report
+about: Report a bug or unexpected behavior
+title: "Bug: "
+labels: bug
+---
 
-Describe the problem and what you expected to happen.
+## 🐛 Bug Report
 
-## Reproduction steps
+### Title
 
-1. Add the smallest configuration or command that reproduces the issue.
-2. Include the command you ran.
-3. Describe the output you observed.
+📌 A short, descriptive title for the bug
 
-## Environment
+---
 
-- Task Runner version:
-- Node.js version:
-- Operating system:
+### Description
 
-## Additional context
+📝 Provide a clear and concise description of the bug.
 
-Add relevant logs or screenshots. Remove secrets before sharing logs.
+---
+
+### Reproduction Steps
+
+1. Step one...
+2. Step two...
+3. Step three...
+
+---
+
+### Expected vs. Actual Behavior
+
+✅ **Expected:** What you thought would happen<br>
+❌ **Actual:** What really happened
+
+---
+
+### Environment
+
+- 💻 OS:
+- 🌐 Browser/Version:
+- ⚙️ Version:
+
+---
+
+### Temporary Workaround
+
+🛠️ Is there a way to bypass the issue for now?
+
+---
+
+### Additional Context
+
+📎 Add screenshots, logs, or any relevant files.

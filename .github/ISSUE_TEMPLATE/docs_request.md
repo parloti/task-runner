@@ -1,11 +1,31 @@
-## Documentation page or topic
+---
+name: Documentation request
+about: Request new or improved documentation
+title: "Docs: "
+labels: documentation
+---
 
-Link the page or describe the topic that needs attention.
+## 📄 Documentation Request
 
-## What should change?
+### Description
 
-Describe what is unclear, missing, or out of date.
+📝 What needs to be documented or improved?
 
-## Suggested correction
+---
 
-Include an example or wording if you have one.
+### Type of Change
+
+- 📄 New documentation
+- ✏️ Update to existing documentation
+
+---
+
+### Related Code/Feature
+
+🔗 Link to relevant files or PRs.
+
+---
+
+### Additional Context
+
+📎 Add resources, screenshots, or examples.

@@ -39,6 +39,7 @@ const isolatedEnvironment = (userConfig: string): NodeJS.ProcessEnv => {
     .join(path.delimiter);
   return {
     ...Object.fromEntries(entries),
+    npm_config_loglevel: "error",
     NPM_CONFIG_USERCONFIG: userConfig,
     PATH: searchPath,
   };
@@ -136,12 +137,14 @@ describe("packed distribution", () => {
         ],
         packageRoot,
       );
-      const manifest = (
-        JSON.parse(packed.stdout) as {
-          filename: string;
-          files: { path: string }[];
-        }[]
-      )[0];
+      // npm 11+ reports a single pack as an object keyed by package name;
+      // older releases report an array of packuments.
+      const packedJson = JSON.parse(packed.stdout) as
+        | Record<string, { filename: string; files: { path: string }[] }>
+        | { filename: string; files: { path: string }[] }[];
+      const manifest = Array.isArray(packedJson)
+        ? packedJson[0]
+        : Object.values(packedJson)[0];
       assert.ok(manifest, "npm pack must report an archive");
       const archive = path.join(artifacts, manifest.filename);
       // Resolve dependencies online once to create the consumer lockfile and

@@ -1,11 +1,36 @@
-## What problem would this solve?
+---
+name: Feature request
+about: Suggest a new feature or enhancement
+title: "Feature: "
+labels: enhancement
+---
 
-Describe the workflow or limitation behind the request.
+## ✨ Feature Request
 
-## Proposed behavior
+### Overview
 
-Describe the change from a user's perspective.
+📝 Summarize the feature you’d like to see.
 
-## Alternatives
+---
 
-List any workarounds or approaches you considered.
+### Motivation
+
+💡 Why is this feature important or valuable?
+
+---
+
+### Proposed Solution
+
+🛠️ Describe your idea in detail.
+
+---
+
+### Alternatives
+
+🔄 Have you considered other solutions or features?
+
+---
+
+### Additional Context
+
+📎 Add diagrams, notes, or related resources.
