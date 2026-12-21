@@ -16,7 +16,7 @@
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="createworkspacepreset"><span class="tsd-kind-call-signature">createWorkspacePreset</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">input</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/domain_presets.WorkspacePresetInput.html" class="tsd-signature-type tsd-kind-interface">WorkspacePresetInput</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/index.RunnerConfig.html" class="tsd-signature-type tsd-kind-interface">RunnerConfig</a><a href="#createworkspacepreset" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Format caller-defined tasks as a version-2 runner configuration.</p>
+<div class="tsd-comment tsd-typography"><p>Format caller-defined tasks as a version-3 runner configuration.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -26,19 +26,19 @@
 </div>
 <ul class="tsd-parameters">
 <li class="tsd-parameter">
-<h5 id="defaults"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span class="tsd-kind-property">defaults</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">RunnerDefaults</span></h5></li>
+<h5 id="defaults"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span class="tsd-kind-property">defaults</span><span class="tsd-signature-symbol">?: </span><a href="../interfaces/index.RunnerDefaults.html" class="tsd-signature-type tsd-kind-interface">RunnerDefaults</a></h5></li>
 <li class="tsd-parameter">
 <h5 id="packages"><code class="tsd-tag">Readonly</code><span class="tsd-kind-property">packages</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">Readonly</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">Readonly</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <a href="../interfaces/index.TaskDefinition.html" class="tsd-signature-type tsd-kind-interface">TaskDefinition</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span></h5></li></ul></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="../interfaces/index.RunnerConfig.html" class="tsd-signature-type tsd-kind-interface">RunnerConfig</a></h4><p>JSON-compatible configuration for <code>task-runner.json</code>.</p>
 
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-example">
-<h4 class="tsd-anchor-link" id="example">Example<a href="#example" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="ts"><span class="hl-2">`createWorkspacePreset({ packages })`</span><span class="hl-1"> </span><span class="hl-7">returns</span><span class="hl-1"> </span><span class="hl-7">a</span><span class="hl-1"> </span><span class="hl-7">version</span><span class="hl-1">-</span><span class="hl-5">2</span><span class="hl-1"> </span><span class="hl-7">config</span><span class="hl-1">.</span>
+<h4 class="tsd-anchor-link" id="example">Example<a href="#example" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="ts"><span class="hl-2">`createWorkspacePreset({ packages })`</span><span class="hl-1"> </span><span class="hl-7">returns</span><span class="hl-1"> </span><span class="hl-7">a</span><span class="hl-1"> </span><span class="hl-7">version</span><span class="hl-1">-</span><span class="hl-5">3</span><span class="hl-1"> </span><span class="hl-7">config</span><span class="hl-1">.</span>
 </code><button type="button">Copy</button></pre>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/parloti/task-runner/blob/15bbdc4bbc86d100ecca9cea66b2ef6b07d40cca/src/domain/presets.ts#L16">src/domain/presets.ts:16</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/parloti/task-runner/blob/b8b4f1e6474420ca76eff8c6a029c1262fe2b227/src/domain/presets.ts#L16">src/domain/presets.ts:16</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
