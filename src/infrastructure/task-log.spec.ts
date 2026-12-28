@@ -1,4 +1,4 @@
-import path from "node:path";
+﻿import path from "node:path";
 import { make } from "ts-brand";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -6,6 +6,8 @@ import type { CompiledTask, TaskId } from "../domain";
 
 import { taskLogPath } from "./task-log";
 
+const ESC = "\u{1B}";
+const CJK_FILL_CHARACTER = "\u{754C}";
 const task: CompiledTask = {
   dependsOn: [],
   id: make<TaskId>()("apps/automation#validation:test"),
@@ -41,10 +43,10 @@ describe("task output paths", () => {
   });
 
   it.each([
-    { expected: "a-b-", name: '../../a\\b:*?"<>|\u{1B}[2J\n' },
+    { expected: "a-b-", name: `../../a\\b:*?"<>|${ESC}[2J\n` },
     { expected: "task-", name: "..." },
     { expected: "CON-", name: "CON" },
-    { expected: "task-", name: "\u{754C}".repeat(150) },
+    { expected: "task-", name: CJK_FILL_CHARACTER.repeat(150) },
     { expected: "a".repeat(120) + "-", name: "a".repeat(250) },
   ])(
     "normalizes unsafe or oversized root task names: $expected",

@@ -1,4 +1,4 @@
-import { PassThrough } from "node:stream";
+﻿import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { make } from "ts-brand";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import type { CompiledTask, TaskId } from "../domain";
 import { CommandFailedError } from "../domain";
 import { TerminalProgress } from "./progress";
 import { ProgressModel } from "./progress-model";
+import * as terminal from "./terminal-sequences";
 
 const id = make<TaskId>()("check");
 const graph = new Map<TaskId, CompiledTask>([
@@ -106,7 +107,7 @@ describe("terminal progress", () => {
       progress.start(graph, id);
       progress.update({ package: ".", status: "running", taskId: id });
       vi.advanceTimersByTime(160);
-      input.emit("data", "\u{3}");
+      input.emit("data", terminal.ETX);
       progress.update({ package: ".", status, taskId: id });
       const offset = write.mock.calls.length;
       expect(
@@ -132,7 +133,7 @@ describe("terminal progress", () => {
         .slice(offset)
         .map(([text]) => String(text))
         .join("");
-      expect(final.indexOf("\u{1B}[?1049l")).toBeLessThan(
+      expect(final.indexOf(`${terminal.ESC}[?1049l`)).toBeLessThan(
         final.indexOf("check"),
       );
       expect(final).not.toContain(command);
@@ -243,7 +244,7 @@ describe("terminal progress", () => {
       if (firstChild === undefined)
         throw new Error("Expected the progress graph to have a child");
       progress.update({ package: ".", status: "running", taskId: firstChild });
-      input.emit("data", "\u{1B}[F");
+      input.emit("data", `${terminal.ESC}[F`);
       const end = stripVTControlCharacters(
         String(write.mock.calls.at(-1)?.[0]),
       );

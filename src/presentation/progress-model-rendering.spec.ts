@@ -1,11 +1,12 @@
-import { make } from "ts-brand";
+﻿import { make } from "ts-brand";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CompiledTask, TaskEvent, TaskId, TaskStatus } from "../domain";
 
 import { sharedBuildTasks } from "./__tests__";
 import { ProgressModel } from "./progress-model";
-
+const ESC = "\u{1B}";
+const BEL = "\u{7}";
 const id = make<TaskId>();
 const task = (
   name: string,
@@ -64,12 +65,10 @@ describe("nested progress model", () => {
       root.id,
       false,
     ).frame(0);
-
     // Assert
     expect(scoped).toContain("  . mutation");
     expect(qualified).toContain("automation:mutation");
   });
-
   it.each<TaskStatus>([
     "pending",
     "ready",
@@ -139,15 +138,15 @@ describe("nested progress model", () => {
     // Arrange
     const model = new ProgressModel(
       graphFor({
-        ...task("shell\u{1B}[2J\nname", [], false, "pkg\u{7}"),
+        ...task(`shell${ESC}[2J\nname`, [], false, `pkg${BEL}`),
         run: { command: "echo ok", kind: "shell" },
       }),
-      "shell\u{1B}[2J\nname",
+      `shell${ESC}[2J\nname`,
     );
     const frame = model.frame(0, { limit: 20 });
     // Assert
     expect(frame).toBe(". pkg :shell name");
-    expect(frame).not.toContain("\u{1B}");
+    expect(frame).not.toContain(ESC);
   });
 
   it.each(["42", '["only"]', '["pkg",42]', '{"label":"x"}', "custom:task"])(

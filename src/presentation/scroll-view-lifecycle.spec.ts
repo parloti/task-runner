@@ -1,9 +1,12 @@
-import { PassThrough } from "node:stream";
+﻿import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 
 import { ScrollView } from "./scroll-view";
 import { setTerminalRawMode } from "./scroll-view-lifecycle";
+
+const ESC = "\u{1B}";
+const ETX = "\u{3}";
 
 /**
  * Create a fake interactive terminal for scroll view tests.
@@ -59,7 +62,7 @@ describe("scrollable terminal viewport", () => {
       view.stop();
       const calls = write.mock.calls.length;
       view.stop();
-      press("\u{3}");
+      press(ETX);
       // Assert
       expect(input.setRawMode.mock.calls).toEqual([[true], [raw]]);
       expect(input.readableFlowing).toBe(flow);
@@ -68,10 +71,10 @@ describe("scrollable terminal viewport", () => {
       expect(interrupt).not.toHaveBeenCalled();
       expect(write).toHaveBeenCalledTimes(calls);
       expect(write.mock.calls[0]?.[0]).toBe(
-        "\u{1B}[?1049h\u{1B}[?25l\u{1B}[?1000h\u{1B}[?1006h",
+        `${ESC}[?1049h${ESC}[?25l${ESC}[?1000h${ESC}[?1006h`,
       );
       expect(write.mock.calls.at(-1)?.[0]).toBe(
-        "\u{1B}[?1006l\u{1B}[?1000l\u{1B}[?25h\u{1B}[?1049l",
+        `${ESC}[?1006l${ESC}[?1000l${ESC}[?25h${ESC}[?1049l`,
       );
     },
   );
@@ -130,7 +133,7 @@ describe("scrollable terminal viewport", () => {
       expect(input.setRawMode).toHaveBeenLastCalledWith(false);
       expect(input.listenerCount("data")).toBe(0);
       expect(output.listenerCount("resize")).toBe(0);
-      expect(String(write.mock.calls.at(-1)?.[0])).toContain("\u{1B}[?1049l");
+      expect(String(write.mock.calls.at(-1)?.[0])).toContain(`${ESC}[?1049l`);
       view.stop();
     },
   );
@@ -156,7 +159,7 @@ describe("scrollable terminal viewport", () => {
         "Scrollable terminal setup and cleanup failed",
       ),
     );
-    expect(String(write.mock.calls.at(-1)?.[0])).toContain("\u{1B}[?1049l");
+    expect(String(write.mock.calls.at(-1)?.[0])).toContain(`${ESC}[?1049l`);
   });
 
   it("restores the normal screen even when pausing input fails", () => {
@@ -171,6 +174,6 @@ describe("scrollable terminal viewport", () => {
     expect(() => {
       view.stop();
     }).toThrow(failure);
-    expect(String(write.mock.calls.at(-1)?.[0])).toContain("\u{1B}[?1049l");
+    expect(String(write.mock.calls.at(-1)?.[0])).toContain(`${ESC}[?1049l`);
   });
 });

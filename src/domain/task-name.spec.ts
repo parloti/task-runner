@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CompiledTask, TaskId } from "./types";
 
-import { qualifiedTaskName } from "./task-name";
+import { qualifiedTaskName, taskName } from "./task-name";
 
 const task: CompiledTask = {
   dependsOn: [],
@@ -38,5 +38,16 @@ describe("qualifiedTaskName", () => {
     const name = qualifiedTaskName(rootTask, [".", "apps/automation"]);
     // Assert
     expect(name).toBe("mutation");
+  });
+
+  it("strips the validation prefix from display names", () => {
+    // Arrange
+    const validationTask: CompiledTask = {
+      dependsOn: [],
+      id: make<TaskId>()("validation:check"),
+      package: ".",
+    };
+    // Act & Assert
+    expect(taskName(validationTask)).toBe("check");
   });
 });

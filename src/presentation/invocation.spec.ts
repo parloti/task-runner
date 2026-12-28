@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 
 import { formatInvocation } from "./invocation";
+import * as terminal from "./terminal-sequences";
 
 const args = [
   "run",
@@ -92,7 +93,7 @@ describe("display invocation", () => {
         "",
         'a"b',
         "$HOME",
-        "\u{1B}[2J\n",
+        `${terminal.ESC}[2J\n`,
       ],
       {},
     );

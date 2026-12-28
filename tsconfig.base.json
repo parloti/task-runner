@@ -14,6 +14,7 @@
 
     // Modules
     "module": "preserve",
+    "customConditions": ["source"],
     "rootDir": "${configDir}/src",
 
     // Emit

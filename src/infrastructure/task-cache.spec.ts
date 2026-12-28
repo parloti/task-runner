@@ -1,8 +1,9 @@
 import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { make } from "ts-brand";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { TaskEvent } from "../domain";
+import type { CompiledTask, TaskEvent, TaskId } from "../domain";
 
 import { executeGraph } from "../application";
 import { compileGraph, taskReference } from "../domain";
@@ -209,5 +210,57 @@ describe("persistent successful checkpoints", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("rejects cache lookups and stores for tasks without a cache definition", async () => {
+    // Arrange
+    const cache = createTaskCache(fixture.root);
+    const plain: CompiledTask = {
+      dependsOn: [],
+      id: make<TaskId>()("plain"),
+      package: ".",
+      run: { command: "plain", kind: "shell" },
+    };
+
+    // Act & Assert
+    await expect(cache.lookup(plain, [plain])).rejects.toThrow(
+      "no cache definition",
+    );
+    await expect(
+      cache.store(plain, [plain], "2026-01-01T00:00:00.000Z"),
+    ).rejects.toThrow("no cache definition");
+  });
+
+  it("reports empty inputs and missing outputs without recording", async () => {
+    // Arrange
+    const cache = createTaskCache(fixture.root);
+    const timestamp = "2026-01-01T00:00:00.000Z";
+    const empty: CompiledTask = {
+      cache: { inputs: ["missing/**"] },
+      dependsOn: [],
+      id: make<TaskId>()("empty"),
+      package: ".",
+      run: { command: "empty", kind: "shell" },
+    };
+    const outputs: CompiledTask = {
+      cache: { inputs: ["src/**/*"], outputs: ["missing-out/**"] },
+      dependsOn: [],
+      id: make<TaskId>()("outputs"),
+      package: ".",
+      run: { command: "outputs", kind: "shell" },
+    };
+
+    // Act & Assert
+    await expect(cache.lookup(empty, [empty])).resolves.toEqual({
+      hit: false,
+      reason: "no-input-files",
+    });
+    await expect(cache.store(empty, [empty], timestamp)).resolves.toBe(
+      "no-input-files",
+    );
+    await cache.lookup(outputs, [outputs]);
+    await expect(cache.store(outputs, [outputs], timestamp)).resolves.toBe(
+      "outputs-missing",
+    );
   });
 });

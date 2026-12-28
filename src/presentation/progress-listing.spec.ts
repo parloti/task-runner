@@ -1,4 +1,4 @@
-import { PassThrough } from "node:stream";
+﻿import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { make } from "ts-brand";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompiledTask, TaskId } from "../domain";
 
 import { TerminalProgress } from "./progress";
+import * as terminal from "./terminal-sequences";
 
 const id = make<TaskId>()("check");
 const graph = new Map<TaskId, CompiledTask>([
@@ -80,10 +81,12 @@ describe("terminal progress", () => {
       progress.stop();
       const final = stripVTControlCharacters(text.slice(offset));
       // Assert
-      expect(final).toContain("\u{26A0} validate");
-      expect(final).toContain("  \u{2714} build (⧗ 0.2s, ∑ 0.2s)");
-      expect(final).toContain("    \u{2714} clean (0.1s)");
-      expect(final).toContain("    \u{2714} compile (0.1s)");
+      expect(final).toContain(`${terminal.WARNING} validate`);
+      expect(final).toContain(
+        `  ${terminal.CHECK_MARK} build (⧗ 0.2s, ∑ 0.2s)`,
+      );
+      expect(final).toContain(`    ${terminal.CHECK_MARK} clean (0.1s)`);
+      expect(final).toContain(`    ${terminal.CHECK_MARK} compile (0.1s)`);
       expect(final).toContain("test");
       expect(final).not.toContain(status);
       expect(final).not.toContain("more tasks");
@@ -155,8 +158,10 @@ describe("terminal progress", () => {
         progress.stop();
       }
       // Assert
-      expect(text.includes("\u{1B}[32m")).toBe(colored);
-      expect(stripVTControlCharacters(text)).toContain("\u{2714} check");
+      expect(text.includes(`${terminal.ESC}[32m`)).toBe(colored);
+      expect(stripVTControlCharacters(text)).toContain(
+        `${terminal.CHECK_MARK} check`,
+      );
     },
   );
   it.each([undefined, 12])(
@@ -190,10 +195,10 @@ describe("terminal progress", () => {
       // Assert
       expect(stripVTControlCharacters(text)).toContain("check");
       expect(stripVTControlCharacters(text)).toContain("check (0.2s)");
-      expect(text).toContain("\u{1B}[");
+      expect(text).toContain(`${terminal.ESC}[`);
       expect(text).toBe(settled);
       expect(vi.getTimerCount()).toBe(0);
-      expect(text).not.toContain("\u{1B}[?25l");
+      expect(text).not.toContain(`${terminal.ESC}[?25l`);
     },
   );
 

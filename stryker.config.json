@@ -20,6 +20,6 @@
   "incremental": true,
   "reporters": ["progress", "clear-text", "json"],
   "testRunner": "vitest",
-  "thresholds": { "break": 40, "high": 96, "low": 75 },
+  "thresholds": { "break": 45, "high": 95, "low": 80 },
   "tsconfigFile": "tsconfig.app.json"
 }

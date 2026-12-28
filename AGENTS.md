@@ -83,6 +83,7 @@ them by hand; changes are overwritten on the next run:
 - `prettier.config.ts`
 - `release.config.ts`
 - `scripts/lint-staged.ts`
+- `scripts/linux.ts`
 - `scripts/nuke.ts`
 - `stryker.config.json`
 - `task-runner.json`

@@ -1,4 +1,4 @@
-import { stripVTControlCharacters, styleText } from "node:util";
+﻿import { stripVTControlCharacters, styleText } from "node:util";
 
 import {
   CommandFailedError,
@@ -13,6 +13,7 @@ import {
   type ProgressStatus,
   progressStatus,
 } from "./progress-model-group-timing";
+import * as terminal from "./terminal-sequences";
 
 /** Color preference supplied by the live terminal renderer. */
 export interface LiveAppearance {
@@ -36,18 +37,18 @@ const markers: Record<Exclude<ProgressStatus, "running">, string> = {
   pending: ".",
   ready: ">",
   succeeded: "+",
-  waiting: "\u{2026}",
+  waiting: terminal.ELLIPSIS,
 };
 
 const liveMarkers: Record<Exclude<ProgressStatus, "running">, string> = {
-  blocked: "\u{26A0}",
+  blocked: terminal.WARNING,
   cached: "=",
-  cancelled: "\u{25A0}",
-  failed: "\u{2716}",
-  pending: "\u{25A1}",
-  ready: "\u{203A}",
-  succeeded: "\u{2714}",
-  waiting: "\u{2026}",
+  cancelled: terminal.BLACK_SQUARE,
+  failed: terminal.HEAVY_MULTIPLICATION_X,
+  pending: terminal.WHITE_SQUARE,
+  ready: terminal.RIGHT_ANGLE_QUOTATION_MARK,
+  succeeded: terminal.CHECK_MARK,
+  waiting: terminal.ELLIPSIS,
 };
 
 const colors = {
@@ -62,8 +63,7 @@ const colors = {
   waiting: "yellow",
 } as const satisfies Record<ProgressStatus, string>;
 
-const spinner =
-  "\u{280B}\u{2819}\u{2839}\u{2838}\u{283C}\u{2834}\u{2826}\u{2827}\u{2807}\u{280F}";
+const spinner = terminal.BRAILLE_SPINNER;
 
 const formatDuration = (durationMs: number): string =>
   `${(durationMs / 1000).toFixed(1)}s`;

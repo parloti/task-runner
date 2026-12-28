@@ -90,7 +90,7 @@ describe("process boundary", () => {
     queueMicrotask(() => child.emit("close", 0));
     const argsTask: CompiledTask = {
       ...npmTask,
-      run: { args: ["--watch"], kind: "npm", script: "check" },
+      run: { args: ["--watch"], kind: "npm", optional: true, script: "check" },
     };
     try {
       await executor(npmTask, new AbortController().signal);
@@ -113,6 +113,7 @@ describe("process boundary", () => {
           expect.stringMatching(/npm-cli\.js$/),
           "run",
           "check",
+          "--if-present",
           "--",
           "--watch",
         ]),

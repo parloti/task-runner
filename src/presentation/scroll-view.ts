@@ -1,9 +1,10 @@
-import type { Readable } from "node:stream";
+﻿import type { Readable } from "node:stream";
 
 import { stripVTControlCharacters } from "node:util";
 import wrapAnsi from "wrap-ansi";
 
 import { setTerminalRawMode } from "./scroll-view-lifecycle";
+import * as terminal from "./terminal-sequences";
 
 export interface ScrollOptions {
   readonly command?: string;
@@ -22,8 +23,8 @@ interface ScrollOutput extends NodeJS.WritableStream {
   readonly rows?: number;
 }
 
-const enter = "\u{1B}[?1049h\u{1B}[?25l\u{1B}[?1000h\u{1B}[?1006h";
-const leave = "\u{1B}[?1006l\u{1B}[?1000l\u{1B}[?25h\u{1B}[?1049l";
+const enter = `${terminal.ESC}[?1049h${terminal.ESC}[?25l${terminal.ESC}[?1000h${terminal.ESC}[?1006h`;
+const leave = `${terminal.ESC}[?1006l${terminal.ESC}[?1000l${terminal.ESC}[?25h${terminal.ESC}[?1049l`;
 const wrap = (text: string, width: number): string[] =>
   wrapAnsi(text, width, { hard: true, trim: false, wordWrap: false }).split(
     "\n",
@@ -134,47 +135,47 @@ export class ScrollView {
       visible.push(wrap(footer, width)[0] ?? "");
     }
     this.output.write(
-      `\u{1B}[H${[...header, ...visible].map((line) => `${line}\u{1B}[K`).join("\r\n")}\u{1B}[J`,
+      `${terminal.ESC}[H${[...header, ...visible].map((line) => `${line}${terminal.ESC}[K`).join("\r\n")}${terminal.ESC}[J`,
     );
   };
 
   private navigate(sequence: string): void {
     switch (sequence) {
-      case "\u{3}": {
-        this.options.onInterrupt();
-        return;
-      }
-      case "\u{1B}[1~":
-      case "\u{1B}[7~":
-      case "\u{1B}[H":
-      case "\u{1B}OH": {
+      case `${terminal.ESC}[1~`:
+      case `${terminal.ESC}[7~`:
+      case `${terminal.ESC}[H`:
+      case `${terminal.ESC}OH`: {
         this.offset = 0;
         break;
       }
-      case "\u{1B}[4~":
-      case "\u{1B}[8~":
-      case "\u{1B}[F":
-      case "\u{1B}OF": {
+      case `${terminal.ESC}[4~`:
+      case `${terminal.ESC}[8~`:
+      case `${terminal.ESC}[F`:
+      case `${terminal.ESC}OF`: {
         this.offset = this.lineCount;
         break;
       }
-      case "\u{1B}[5~": {
+      case `${terminal.ESC}[5~`: {
         this.offset -= this.pageSize;
         break;
       }
-      case "\u{1B}[6~": {
+      case `${terminal.ESC}[6~`: {
         this.offset += this.pageSize;
         break;
       }
-      case "\u{1B}[A":
-      case "\u{1B}OA": {
+      case `${terminal.ESC}[A`:
+      case `${terminal.ESC}OA`: {
         this.offset--;
         break;
       }
-      case "\u{1B}[B":
-      case "\u{1B}OB": {
+      case `${terminal.ESC}[B`:
+      case `${terminal.ESC}OB`: {
         this.offset++;
         break;
+      }
+      case terminal.ETX: {
+        this.options.onInterrupt();
+        return;
       }
       default: {
         const mouse = /^<(64|65);\d+;\d+M$/.exec(sequence.slice(2));
@@ -188,7 +189,7 @@ export class ScrollView {
   private readonly onData = (chunk: Buffer | string): void => {
     this.pending += chunk.toString();
     while (this.pending.length > 0) {
-      if (!this.pending.startsWith("\u{1B}")) {
+      if (!this.pending.startsWith(terminal.ESC)) {
         const character = this.pending.charAt(0);
         this.pending = this.pending.slice(1);
         this.navigate(character);
@@ -199,7 +200,7 @@ export class ScrollView {
       );
       if (sequence !== null) {
         this.pending = this.pending.slice(sequence[0].length + 1);
-        this.navigate(`\u{1B}${sequence[0]}`);
+        this.navigate(`${terminal.ESC}${sequence[0]}`);
       } else if (
         this.pending.length <= 64 &&
         /^(?:\[[0-?]*[ -/]*|O?)$/.test(this.pending.slice(1))

@@ -1,8 +1,13 @@
-import { PassThrough } from "node:stream";
+﻿import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 
 import { ScrollView } from "./scroll-view";
+
+const ESC = "\u{1B}";
+const ETX = "\u{3}";
+const RIGHT_TO_LEFT_OVERRIDE = "\u{202E}";
+const CJK_FILL_CHARACTER = "\u{754C}";
 
 /**
  * Create a fake interactive terminal for scroll view tests.
@@ -48,7 +53,7 @@ describe("scrollable terminal viewport", () => {
     // Act
     view.render(lines, summary);
     const initial = frame().split("\r\n");
-    press("\u{1B}[F");
+    press(`${ESC}[F`);
     const end = frame().split("\r\n");
     // Assert
     expect(initial.slice(0, 2).join("")).toBe(command);
@@ -79,7 +84,7 @@ describe("scrollable terminal viewport", () => {
       view.start();
       // Act
       view.render(lines, summary);
-      press("\u{1B}[F");
+      press(`${ESC}[F`);
       // Assert
       const rendered = frame().split("\r\n");
       expect(rendered).toHaveLength(rows);
@@ -91,7 +96,9 @@ describe("scrollable terminal viewport", () => {
 
   it("sanitizes terminal controls in command headers", () => {
     // Arrange
-    const { frame, view } = terminal("npm\u{1B}[2J run\nvalidate\t\u{202E}");
+    const { frame, view } = terminal(
+      `npm${ESC}[2J run\nvalidate\t${RIGHT_TO_LEFT_OVERRIDE}`,
+    );
     view.start();
     // Act
     view.render(lines, summary);
@@ -100,22 +107,22 @@ describe("scrollable terminal viewport", () => {
     view.stop();
   });
   it.each([
-    ["\u{1B}[B", 2],
-    ["\u{1B}OB", 2],
-    ["\u{1B}[A", 1],
-    ["\u{1B}OA", 1],
-    ["\u{1B}[6~", 5],
-    ["\u{1B}[5~", 1],
-    ["\u{1B}[F", 17],
-    ["\u{1B}OF", 17],
-    ["\u{1B}[4~", 17],
-    ["\u{1B}[8~", 17],
-    ["\u{1B}[H", 1],
-    ["\u{1B}OH", 1],
-    ["\u{1B}[1~", 1],
-    ["\u{1B}[7~", 1],
-    ["\u{1B}[<65;10;3M", 4],
-    ["\u{1B}[<64;10;3M", 1],
+    [`${ESC}[B`, 2],
+    [`${ESC}OB`, 2],
+    [`${ESC}[A`, 1],
+    [`${ESC}OA`, 1],
+    [`${ESC}[6~`, 5],
+    [`${ESC}[5~`, 1],
+    [`${ESC}[F`, 17],
+    [`${ESC}OF`, 17],
+    [`${ESC}[4~`, 17],
+    [`${ESC}[8~`, 17],
+    [`${ESC}[H`, 1],
+    [`${ESC}OH`, 1],
+    [`${ESC}[1~`, 1],
+    [`${ESC}[7~`, 1],
+    [`${ESC}[<65;10;3M`, 4],
+    [`${ESC}[<64;10;3M`, 1],
   ] as const)("navigates %j without appending history", (key, first) => {
     // Arrange
     const { frame, press, view, write } = terminal();
@@ -131,7 +138,7 @@ describe("scrollable terminal viewport", () => {
         `\r\n\r\n${summary}\r\nLines ${String(first)}-${String(first + 3)}/20 | Up/Down PgUp/PgDn Home/End Wheel | Ctrl+C stop`,
     );
     const patch = String(write.mock.calls.at(-1)?.[0]);
-    expect(patch.startsWith("\u{1B}[H")).toBe(true);
+    expect(patch.startsWith(`${ESC}[H`)).toBe(true);
     expect(patch).not.toMatch(/\n$/);
     expect(patch.split("\r\n")).toHaveLength(7);
     view.stop();
@@ -143,30 +150,30 @@ describe("scrollable terminal viewport", () => {
     view.start();
     view.render(lines, summary);
     // Act
-    press(Buffer.from("\u{1B}"));
+    press(Buffer.from(ESC));
     press("[");
-    press("B\u{1B}[B");
+    press(`B${ESC}[B`);
     // Assert
     expect(frame()).toContain("Lines 3-6/20");
     // Act
-    press("\u{1B}[<65;1;");
+    press(`${ESC}[<65;1;`);
     press("1M");
     // Assert
     expect(frame()).toContain("Lines 6-9/20");
     // Act
-    press("\u{1B}[F\u{1B}[B\u{1B}[6~");
+    press(`${ESC}[F${ESC}[B${ESC}[6~`);
     // Assert
     expect(frame()).toContain("Lines 17-20/20");
     // Act
-    press("\u{1B}[5~");
+    press(`${ESC}[5~`);
     // Assert
     expect(frame()).toContain("Lines 13-16/20");
     // Act
-    press("\u{1B}[H\u{1B}[A");
+    press(`${ESC}[H${ESC}[A`);
     const count = write.mock.calls.length;
-    press("hello\u{1B}[Z\u{1B}[<0;1;1M\u{1B}[<65;1;1m\u{1B}x");
-    press("\u{1B}[" + "1".repeat(100));
-    press("\u{1B}[B");
+    press(`hello${ESC}[Z${ESC}[<0;1;1M${ESC}[<65;1;1m${ESC}x`);
+    press(`${ESC}[` + "1".repeat(100));
+    press(`${ESC}[B`);
     // Assert
     expect(write.mock.calls.length).toBe(count + 1);
     expect(frame()).toContain("Lines 2-5/20");
@@ -179,7 +186,7 @@ describe("scrollable terminal viewport", () => {
     view.start();
     view.render(lines, summary);
     // Act
-    press("\u{1B}[\u{3}");
+    press(`${ESC}[${ETX}`);
     // Assert
     expect(interrupt).toHaveBeenCalledOnce();
     view.stop();
@@ -190,7 +197,7 @@ describe("scrollable terminal viewport", () => {
     const { frame, output, press, view, write } = terminal();
     view.start();
     view.render(lines, summary);
-    press("\u{1B}[F");
+    press(`${ESC}[F`);
     // Act
     output.rows = 12;
     output.emit("resize");
@@ -202,7 +209,7 @@ describe("scrollable terminal viewport", () => {
     expect(frame()).toContain("root");
     expect(frame()).not.toContain("task ");
     expect(frame()).toContain("Lines 1-1/1");
-    expect(String(write.mock.calls.at(-1)?.[0]).endsWith("\u{1B}[J")).toBe(
+    expect(String(write.mock.calls.at(-1)?.[0]).endsWith(`${ESC}[J`)).toBe(
       true,
     );
     view.stop();
@@ -216,17 +223,17 @@ describe("scrollable terminal viewport", () => {
     view.start();
     // Act
     view.render(
-      "\u{1B}[32m12345678901234567890\u{1B}[39m\n\u{754C}\u{754C}\u{754C}\u{754C}\u{754C}",
+      `${ESC}[32m12345678901234567890${ESC}[39m\n${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}`,
       summary,
     );
     // Assert
     expect(frame().split("\r\n").slice(0, 2)).toEqual(["12345678", "90123456"]);
     // Act
-    press("\u{1B}[F");
+    press(`${ESC}[F`);
     // Assert
     expect(frame().split("\r\n").slice(0, 2)).toEqual([
-      "\u{754C}\u{754C}\u{754C}\u{754C}",
-      "\u{754C}",
+      `${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}${CJK_FILL_CHARACTER}`,
+      CJK_FILL_CHARACTER,
     ]);
     expect(frame().split("\r\n")).toHaveLength(5);
     view.stop();
@@ -243,7 +250,7 @@ describe("scrollable terminal viewport", () => {
     // Assert
     expect(frame()).toBe("a");
     // Act
-    press("\u{1B}[F");
+    press(`${ESC}[F`);
     // Assert
     expect(frame()).toBe("c");
     view.stop();

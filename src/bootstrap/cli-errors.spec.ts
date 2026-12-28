@@ -286,4 +286,14 @@ describe("printError", () => {
       error.mockRestore();
     }
   });
+
+  it("prints non-error members and errors without stacks", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(vi.fn());
+    const stackless = new Error("stackless failure");
+    delete stackless.stack;
+    printError(new AggregateError(["plain failure"], "wrapped"));
+    printError(stackless);
+    expect(error).toHaveBeenCalledWith("plain failure");
+    expect(error).toHaveBeenCalledWith("stackless failure");
+  });
 });

@@ -13,9 +13,33 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { prepareRunLogDirectory } from "./run-logs";
 
+const fsMock = vi.hoisted(() => ({
+  readError: undefined as undefined | { code: string; file: string },
+}));
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  const realReadFileSync = actual.readFileSync as unknown as (
+    file: unknown,
+    ...args: unknown[]
+  ) => unknown;
+  return {
+    ...actual,
+    readFileSync: (file: unknown, ...args: unknown[]): unknown => {
+      const { readError } = fsMock;
+      if (readError?.file === String(file))
+        throw Object.assign(new Error("injected read failure"), {
+          code: readError.code,
+        });
+      return realReadFileSync(file, ...args);
+    },
+  };
+});
+
 const directories: string[] = [];
 
 afterEach(() => {
+  fsMock.readError = undefined;
   for (const directory of directories.splice(0))
     rmSync(directory, { force: true, recursive: true });
 });
@@ -128,6 +152,63 @@ describe("run log directory", () => {
     } finally {
       kill.mockRestore();
     }
+  });
+
+  it("ignores markers that disappear before they are read", async () => {
+    // Arrange
+    const root = createRoot();
+    const activeDirectory = path.join(root, "logs", ".task-runner-active");
+    mkdirSync(activeDirectory, { recursive: true });
+    const marker = path.join(activeDirectory, "vanished.json");
+    writeFileSync(marker, "12345");
+    fsMock.readError = { code: "ENOENT", file: marker };
+
+    // Act
+    const run = await prepareRunLogDirectory(root, "new-run");
+
+    // Assert
+    expect(existsSync(marker)).toBe(true);
+    expect(readdirSync(activeDirectory)).toContain("new-run.json");
+    run.release();
+  });
+
+  it("surfaces marker read failures other than missing files", async () => {
+    // Arrange
+    const root = createRoot();
+    const activeDirectory = path.join(root, "logs", ".task-runner-active");
+    mkdirSync(activeDirectory, { recursive: true });
+    const marker = path.join(activeDirectory, "unreadable.json");
+    writeFileSync(marker, "12345");
+    fsMock.readError = { code: "EACCES", file: marker };
+
+    // Act & Assert
+    await expect(prepareRunLogDirectory(root, "new-run")).rejects.toThrow(
+      "injected read failure",
+    );
+    expect(existsSync(path.join(root, "logs", ".task-runner-lock"))).toBe(
+      false,
+    );
+  });
+
+  it("keeps markers whose owners cannot be probed", async () => {
+    // Arrange
+    const root = createRoot();
+    const activeDirectory = path.join(root, "logs", ".task-runner-active");
+    mkdirSync(activeDirectory, { recursive: true });
+    const marker = path.join(activeDirectory, "unknown.json");
+    writeFileSync(marker, "12345");
+    vi.spyOn(process, "kill").mockImplementationOnce(() => {
+      throw Object.assign(new Error("process lookup denied"), {
+        code: "EPERM",
+      });
+    });
+
+    // Act
+    const run = await prepareRunLogDirectory(root, "new-run");
+
+    // Assert
+    expect(existsSync(marker)).toBe(true);
+    run.release();
   });
 });
 

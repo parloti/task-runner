@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+﻿import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createCliFixture } from "./__tests__";
-
+const ESC = "\u{1B}";
+const ETX = "\u{3}";
 const originalArgs = process.argv;
 const originalExitCode = process.exitCode;
 const unexpectedExecutorError = new Error("owned process cleanup failed");
@@ -16,7 +17,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
-
 describe("executable CLI", () => {
   it("preserves unexpected executor errors instead of presenting them as ordinary command failures", async () => {
     // Arrange
@@ -166,7 +166,7 @@ describe("executable CLI", () => {
         .spyOn(process.stderr, "write")
         .mockImplementation((message) => {
           if (outcome === "interrupt" && String(message).includes("check ("))
-            process.stdin.emit("data", Buffer.from("\u{3}"));
+            process.stdin.emit("data", Buffer.from(ETX));
           return true;
         });
       const error = vi.spyOn(console, "error").mockImplementation(vi.fn());
@@ -179,9 +179,9 @@ describe("executable CLI", () => {
         );
         expect(raw.mock.calls).toEqual([[true], [false]]);
         const calls = output.mock.calls.map(([message]) => String(message));
-        expect(calls[0]).toContain("\u{1B}[?1049h");
+        expect(calls[0]).toContain(`${ESC}[?1049h`);
         const restore = calls.findIndex((message) =>
-          message.includes("\u{1B}[?1049l"),
+          message.includes(`${ESC}[?1049l`),
         );
         expect(restore).toBeGreaterThan(0);
         expect(calls.slice(0, restore).join("")).toContain("npm run check --");
@@ -287,7 +287,7 @@ describe("executable CLI", () => {
           ciMode ? [] : [[live ? timer.mock.results.at(0)?.value : undefined]],
         );
         expect(
-          output.mock.calls.some(([text]) => String(text).includes("\u{1B}[")),
+          output.mock.calls.some(([text]) => String(text).includes(`${ESC}[`)),
         ).toBe(live);
       } finally {
         if (descriptor === undefined)

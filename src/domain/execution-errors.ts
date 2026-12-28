@@ -3,7 +3,7 @@ import type { TaskId } from "./types";
 export class CommandFailedError extends Error {
   constructor(
     readonly label: string,
-    readonly code: null | number,
+    readonly code: number | undefined,
     readonly logPath?: string,
     readonly signal?: string,
     readonly taskId?: TaskId,

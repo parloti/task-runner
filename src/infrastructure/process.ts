@@ -73,12 +73,18 @@ export function createProcessExecutor(
         });
       };
       signal.addEventListener("abort", cancel, { once: true });
-      type ProcessExit = Pick<ChildProcess, "exitCode" | "signalCode">;
+      interface ProcessExit {
+        readonly exitCode: number | undefined;
+        readonly signalCode: string | undefined;
+      }
       const closed = new Promise<ProcessExit>((resolve, reject) => {
         child.once("error", reject);
         child.once("close", (code, exitSignal) => {
           log?.end();
-          resolve({ exitCode: code, signalCode: exitSignal });
+          resolve({
+            exitCode: code ?? undefined,
+            signalCode: exitSignal ?? undefined,
+          });
         });
       });
       if (log !== undefined) {
@@ -187,9 +193,11 @@ async function terminate(child: ChildProcess): Promise<void> {
       stdio: "ignore",
       windowsHide: true,
     });
-    const code = await new Promise<null | number>((resolve, reject) => {
+    const code = await new Promise<number | undefined>((resolve, reject) => {
       killer.once("error", reject);
-      killer.once("close", resolve);
+      killer.once("close", (closeCode) => {
+        resolve(closeCode ?? undefined);
+      });
     });
     if (code === 0 || hasExited()) return;
     try {

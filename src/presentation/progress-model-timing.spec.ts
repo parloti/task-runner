@@ -1,11 +1,14 @@
-import { stripVTControlCharacters } from "node:util";
+﻿import { stripVTControlCharacters } from "node:util";
 import { make } from "ts-brand";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CompiledTask, TaskEvent, TaskId, TaskStatus } from "../domain";
 
 import { ProgressModel } from "./progress-model";
+import * as terminal from "./terminal-sequences";
 
+const BRAILLE_280B = "\u{280B}";
+const BRAILLE_2819 = "\u{2819}";
 const id = make<TaskId>();
 const task = (
   name: string,
@@ -72,13 +75,13 @@ describe("nested progress model", () => {
   );
 
   it.each([
-    ["pending", "\u{25A1}", 90],
-    ["ready", "\u{203A}", 33],
-    ["running", "\u{280B}", 36],
-    ["succeeded", "\u{2714}", 32],
-    ["failed", "\u{2716}", 31],
-    ["blocked", "\u{26A0}", 33],
-    ["cancelled", "\u{25A0}", 35],
+    ["pending", terminal.WHITE_SQUARE, 90],
+    ["ready", terminal.RIGHT_ANGLE_QUOTATION_MARK, 33],
+    ["running", BRAILLE_280B, 36],
+    ["succeeded", terminal.CHECK_MARK, 32],
+    ["failed", terminal.HEAVY_MULTIPLICATION_X, 31],
+    ["blocked", terminal.WARNING, 33],
+    ["cancelled", terminal.BLACK_SQUARE, 35],
   ] as const)(
     "styles %s with its own icon and color",
     (status, icon, color) => {
@@ -95,7 +98,9 @@ describe("nested progress model", () => {
         limit: 20,
       });
       // Assert
-      expect(colored).toContain(`\u{1B}[${String(color)}m${icon}\u{1B}[39m`);
+      expect(colored).toContain(
+        `${terminal.ESC}[${String(color)}m${icon}${terminal.ESC}[39m`,
+      );
       expect(stripVTControlCharacters(colored)).toBe(uncolored);
       expect(uncolored).toBe(`${icon} check (0.1s)`);
     },
@@ -118,8 +123,12 @@ describe("nested progress model", () => {
       model.frame(frame, { appearance: { color: true }, limit: 2 }),
     );
     // Assert
-    expect(frames[0]).toContain("\u{1B}[36m\u{280B}\u{1B}[39m root");
-    expect(frames[1]).toContain("  \u{1B}[36m\u{2819}\u{1B}[39m active");
+    expect(frames[0]).toContain(
+      `${terminal.ESC}[36m${BRAILLE_280B}${terminal.ESC}[39m root`,
+    );
+    expect(frames[1]).toContain(
+      `  ${terminal.ESC}[36m${BRAILLE_2819}${terminal.ESC}[39m active`,
+    );
     expect(frames[0]).toContain("2 more tasks");
     expect(new Set(frames.slice(0, 10)).size).toBe(10);
     expect(frames[10]).toBe(frames[0]);
@@ -184,6 +193,6 @@ describe("nested progress model", () => {
     const colored = model.frame(0, { appearance: { color: true }, limit: 20 });
 
     // Assert
-    expect(colored).toContain("\u{1B}[33m…\u{1B}[39m group");
+    expect(colored).toContain(`${terminal.ESC}[33m…${terminal.ESC}[39m group`);
   });
 });

@@ -93,6 +93,27 @@ export function registerProcessTerminationTests(): void {
       },
     );
 
+    it("returns without probing the process when taskkill succeeds", async () => {
+      const directory = mkdtempSync(path.join(os.tmpdir(), "runner-process-"));
+      vi.stubGlobal("process", { ...process, platform: "win32" });
+      vi.mocked(spawn).mockImplementation((file, args, options) => {
+        if (file !== "taskkill") return mockSpawn(file, args, options, 12_345);
+        const killer = new ChildProcess();
+        queueMicrotask(() => killer.emit("close", 0));
+        return killer;
+      });
+      const executor = createProcessExecutor(directory, directory, false);
+      const controller = new AbortController();
+      try {
+        const execution = executor(task, controller.signal);
+        controller.abort(new Error("cancel"));
+        // Assert
+        await expect(execution).rejects.toThrow("Cancelled task");
+      } finally {
+        rmSync(directory, { force: true, recursive: true });
+      }
+    });
+
     it.each(["ESRCH", "EPERM"])(
       "checks OS process existence after a failed taskkill: %s",
       async (code) => {
