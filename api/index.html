@@ -110,6 +110,10 @@ Include all relevant configuration, dependency sources, and environment names;
 the runner does not infer them. Groups can also declare <code>outputs</code>, such as
 <code>[&quot;packages/lib/dist/**/*&quot;]</code>, to require intact artifacts before skipping their
 selected commands. Every output pattern must match a file.</p>
+<p>Set <code>gitignore: true</code> to exclude inputs ignored by Git while retaining tracked
+files and Git's ignore exceptions. This requires Git and a configuration root
+inside a working tree; outputs are unaffected. File contents are streamed when
+hashing, including files larger than 2 GiB.</p>
 <p>Successful results persist in <code>temp/task-runner/cache</code> (this repository ignores
 <code>temp/</code>).
 Content changes, added/deleted inputs, command changes, relevant environment or
