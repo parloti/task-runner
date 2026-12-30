@@ -160,6 +160,11 @@ the runner does not infer them. Groups can also declare `outputs`, such as
 `["packages/lib/dist/**/*"]`, to require intact artifacts before skipping their
 selected commands. Every output pattern must match a file.
 
+Set `gitignore: true` to exclude inputs ignored by Git while retaining tracked
+files and Git's ignore exceptions. This requires Git and a configuration root
+inside a working tree; outputs are unaffected. File contents are streamed when
+hashing, including files larger than 2 GiB.
+
 Successful results persist in `temp/task-runner/cache` (this repository ignores
 `temp/`).
 Content changes, added/deleted inputs, command changes, relevant environment or

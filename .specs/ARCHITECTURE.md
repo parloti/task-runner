@@ -47,6 +47,8 @@
   commands settle; cache failures remain unsuccessful and retain command errors.
 - Infrastructure hashes explicit input/output files and named environment
   values; no manifest interpretation or dependency discovery is involved.
+  Input snapshots optionally use Git's ignore decisions while retaining tracked
+  files; file contents are streamed into their digests.
   `temp/task-runner/cache` contains atomic successful-result records independently
   of transient logs. Bootstrap injects this adapter, and `noCache` or CI mode
   bypasses reads while refreshing successful results. No artifact archive or

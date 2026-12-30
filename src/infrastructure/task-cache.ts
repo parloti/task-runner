@@ -28,10 +28,19 @@ export function createTaskCache(root: string, noCache = false): ExecutionCache {
   ): Promise<FileSnapshot> => {
     if (task.cache === undefined)
       throw new Error(`Task has no cache definition: ${task.id}`);
-    const key = JSON.stringify([task.cache.inputs, task.cache.exclude]);
+    const key = JSON.stringify([
+      task.cache.inputs,
+      task.cache.exclude,
+      task.cache.gitignore,
+    ]);
     let pending = memo.get(key);
     if (pending === undefined) {
-      pending = snapshotFiles(root, task.cache.inputs, task.cache.exclude);
+      pending = snapshotFiles(
+        root,
+        task.cache.inputs,
+        task.cache.exclude,
+        task.cache.gitignore,
+      );
       memo.set(key, pending);
     }
     return pending;

@@ -1,7 +1,11 @@
 import { globby } from "globby";
 import { createHash } from "node:crypto";
-import { lstat, readFile, realpath } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
+
+import { ignoredFiles } from "./cache-gitignore";
 
 export interface FileSnapshot {
   readonly complete: boolean;
@@ -14,6 +18,7 @@ export interface FileSnapshot {
  * @param root Absolute configuration root.
  * @param patterns Root-relative file patterns to hash.
  * @param exclude Patterns excluded from discovery.
+ * @param gitignore Whether Git ignore rules filter input matches.
  * @returns Content digest, absence state, and whether every pattern matched.
  * @example `snapshotFiles(root, ["src/**"])` fingerprints a source tree.
  */
@@ -21,6 +26,7 @@ export async function snapshotFiles(
   root: string,
   patterns: readonly string[],
   exclude: readonly string[] = [],
+  gitignore = false,
 ): Promise<FileSnapshot> {
   const files = new Set<string>();
   const resolvedRoot = await realpath(root);
@@ -50,6 +56,12 @@ export async function snapshotFiles(
         throw new Error(
           `Cache file is outside the configuration root: ${absolute}`,
         );
+    }
+    const ignored = gitignore ? await ignoredFiles(root, matches) : new Set();
+    for (const name of matches) {
+      if (ignored.has(name)) continue;
+      const absolute = path.resolve(root, name);
+      const relative = path.relative(root, absolute);
       const stat = await lstat(absolute);
       if (
         stat.isSymbolicLink() ||
@@ -73,9 +85,9 @@ export async function snapshotFiles(
     .toArray()
     .toSorted((left, right) => left.localeCompare(right));
   for (const name of names) {
-    const digest = createHash("sha256")
-      .update(await readFile(path.resolve(root, name)))
-      .digest("hex");
+    const content = createHash("sha256");
+    await pipeline(createReadStream(path.resolve(root, name)), content);
+    const digest = content.digest("hex");
     hash.update(JSON.stringify([name.replaceAll("\\", "/"), digest]));
   }
   return { complete, digest: hash.digest("hex"), empty: files.size === 0 };

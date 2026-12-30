@@ -93,7 +93,7 @@ describe("real runtime", () => {
       // Assert
       expect(result.success).toBe(false);
       expect(result.errors).toHaveLength(1);
-      const firstError: unknown = result.errors[0];
+      const firstError = result.errors[0];
       const hasFailureMessage =
         firstError instanceof Error &&
         firstError.message.includes("Command failed (7): failure");

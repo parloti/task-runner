@@ -129,6 +129,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/cachePattern" }
         },
+        "gitignore": {
+          "description": "Filter inputs using Git ignore rules while retaining tracked files.",
+          "type": "boolean"
+        },
         "outputs": {
           "description": "Artifact patterns; every pattern must match files whose contents remain unchanged.",
           "type": "array",

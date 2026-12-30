@@ -126,7 +126,7 @@ describe("runner boundary failures", () => {
 describe("event error serialization", () => {
   it("bounds depth, aggregate size, and non-error values", () => {
     // Arrange
-    let deep: Error = new Error("bottom");
+    let deep = new Error("bottom");
     for (let index = 0; index < 40; index++)
       deep = new Error(`level-${String(index)}`, { cause: deep });
     const wide = new AggregateError(

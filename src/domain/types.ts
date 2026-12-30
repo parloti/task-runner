@@ -5,6 +5,7 @@ import type { CancellationDetails, CommandDiagnostics } from "./diagnostics";
 export interface CacheDefinition {
   readonly env?: readonly string[];
   readonly exclude?: readonly string[];
+  readonly gitignore?: boolean;
   readonly inputs: readonly string[];
   readonly outputs?: readonly string[];
 }

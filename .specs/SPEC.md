@@ -103,6 +103,12 @@
   The runner hashes declared files as opaque content, including manifests or
   lockfiles when the caller lists them. It never infers scripts or dependencies.
   Pattern matching includes hidden files and directories.
+- An optional `gitignore: true` filters input matches using Git's current ignore
+  rules. Tracked files remain inputs even when an ignore rule matches them.
+  Git must be available and the configuration root must be in a working tree;
+  failures are reported. Outputs are not filtered by Git.
+- File contents are hashed incrementally, including files larger than 2 GiB,
+  without loading the complete file into memory.
 - A successful command or group can be reused across invocations when its
   input file names and contents, declared environment, Node version, platform,
   architecture, selected member definitions, and output contents match.

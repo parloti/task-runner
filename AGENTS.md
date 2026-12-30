@@ -79,7 +79,7 @@ them by hand; changes are overwritten on the next run:
 - `commitlint.config.ts`
 - `eslint.config.ts`
 - `lint-staged.config.ts`
-- `patches/eslint-plugin-import-x+4.20.4.patch`
+- `patches/eslint-plugin-import-x+4.20.5.patch`
 - `prettier.config.ts`
 - `release.config.ts`
 - `scripts/lint-staged.ts`

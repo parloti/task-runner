@@ -13,6 +13,7 @@ describe("cache configuration boundary", () => {
     const cache = {
       env: ["NODE_ENV"],
       exclude: ["src/generated/**"],
+      gitignore: true,
       inputs: ["src/**", "package-lock.json", "src/\\[literal\\]/**"],
       outputs: ["coverage/**"],
     };
@@ -37,6 +38,7 @@ describe("cache configuration boundary", () => {
     { inputs: ["./source"] },
     { inputs: ["!source"] },
     { env: [""], inputs: ["src/**"] },
+    { gitignore: "true", inputs: ["src/**"] },
     { inputs: ["src/**"], unknown: true },
   ])("rejects unsafe or malformed cache declarations: %j", (cache) => {
     // Arrange & Act & Assert

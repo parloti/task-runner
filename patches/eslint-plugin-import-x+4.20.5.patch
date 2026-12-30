@@ -1,10 +1,10 @@
 # Why: Vitest mock factories use dynamic imports for mocked modules, which the no-internal-modules rule should not treat as application imports.
 # Expected behavior: Ignore dynamic imports passed directly to vi.*mock calls, while continuing to report ordinary deep imports.
 diff --git a/node_modules/eslint-plugin-import-x/lib/index.cjs b/node_modules/eslint-plugin-import-x/lib/index.cjs
-index 1757be9..78f54e7 100644
+index 304a11e..72b502b 100644
 --- a/node_modules/eslint-plugin-import-x/lib/index.cjs
 +++ b/node_modules/eslint-plugin-import-x/lib/index.cjs
-@@ -7313,7 +7313,44 @@ var no_internal_modules_default = createRule({
+@@ -7538,7 +7538,44 @@ var no_internal_modules_default = createRule({
  			return resolved != null && reachingForbidden(normalizeSep(resolved));
  		}
  		const isReachViolation = options.forbid ? isForbidViolation : isAllowViolation;

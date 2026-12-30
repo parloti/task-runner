@@ -102,7 +102,7 @@ export function createProcessExecutor(
             label,
             code,
             ci ? undefined : path.relative(root, logPath),
-            exitSignal ?? undefined,
+            exitSignal,
             task.id,
           );
         if (!ci) rmSync(logPath);

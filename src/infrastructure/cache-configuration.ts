@@ -11,17 +11,24 @@ export function parseCacheDefinition(value: unknown): CacheDefinition {
     throw new TypeError("Expected object: task cache");
   const input = value as Record<string, unknown>;
   const unknown = Object.keys(input).find(
-    (key) => !["env", "exclude", "inputs", "outputs"].includes(key),
+    (key) =>
+      !["env", "exclude", "gitignore", "inputs", "outputs"].includes(key),
   );
   if (unknown !== undefined)
     throw new Error(`Unknown property "${unknown}" in task cache`);
   const inputs = patterns(input["inputs"], "inputs");
   if (inputs.length === 0) throw new Error("Cache inputs must not be empty");
+  if (
+    input["gitignore"] !== undefined &&
+    typeof input["gitignore"] !== "boolean"
+  )
+    throw new TypeError("Expected boolean: cache gitignore");
   return {
     inputs,
     ...(input["exclude"] !== undefined && {
       exclude: patterns(input["exclude"], "exclude"),
     }),
+    ...(input["gitignore"] !== undefined && { gitignore: input["gitignore"] }),
     ...(input["outputs"] !== undefined && {
       outputs: patterns(input["outputs"], "outputs"),
     }),

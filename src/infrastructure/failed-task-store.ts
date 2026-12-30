@@ -137,7 +137,7 @@ export function createFailedTaskStore(
           await rename(temporary, file);
         }
       } catch (error) {
-        let failure: unknown = error;
+        let failure = error;
         try {
           await rm(temporary, { force: true });
         } catch (cleanupError) {

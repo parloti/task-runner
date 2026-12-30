@@ -103,7 +103,7 @@ describe("nested error traversal", () => {
 
   it("bounds deep cause chains and self-references", () => {
     // Arrange
-    let deep: Error = new Error("bottom");
+    let deep = new Error("bottom");
     for (let index = 0; index < 12; index++)
       deep = new Error(`level-${String(index)}`, { cause: deep });
     const cyclic = new Error("cyclic");
